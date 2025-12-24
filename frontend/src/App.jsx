@@ -19,6 +19,8 @@ import EmployeeDashboard from "./pages/users/employee/EmployeeDashboard";
 import { useState, useEffect } from "react";
 import Modal from "./pages/Components/Modal";
 import { Toaster } from "react-hot-toast";
+import { useContext } from "react";
+import { UserContext } from "./contexts/UserContext";
 
 const App = () => {
   const [modalConfig, setModalConfig] = useState({
@@ -27,7 +29,7 @@ const App = () => {
     title: "",
     message: "",
   });
-
+const { user } = useContext(UserContext);
   useEffect(() => {
     const handleAuthError = (e) => {
       // Set state modal berdasarkan data dari interceptor
@@ -85,7 +87,7 @@ const App = () => {
             <Route path="/ticket" element={<TicketList />} />
 
             {/* Other Features */}
-            <Route path="/ticket/create-ticket" element={<TicketForm />} />
+            <Route path="/ticket/user/create-ticket" element={<TicketForm key={user?.id || "Loading"} />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/update-user-profile" element={<UserUpdateForm />} />
 

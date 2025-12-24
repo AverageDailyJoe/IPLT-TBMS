@@ -1,4 +1,4 @@
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import { UserContext } from "@/contexts/UserContext.jsx";
 import { Link } from "react-router-dom";
 import {
@@ -11,7 +11,6 @@ import {
   CheckSquare,
   BarChart,
   Gauge,
-  ClipboardPlus,
 } from "lucide-react";
 import { createTicket } from "@/controllers/ticketControllers.js";
 import Modal from "@/pages/Components/Modal";
@@ -19,13 +18,47 @@ import Modal from "@/pages/Components/Modal";
 export default function TicketForm() {
   const { user } = useContext(UserContext);
 
+useEffect(() => {
+  // 1. Ambil hitungan attempt dari storage (bukan state React)
+  const currentAttempt = parseInt(sessionStorage.getItem("auth_retry") || "0");
+
+  // 2. Jika user masih kosong padahal harusnya ada (karena ada token)
+  const token = localStorage.getItem("token");
+  
+  if (token && !user && currentAttempt < 3) {
+    const timer = setTimeout(() => {
+      sessionStorage.setItem("auth_retry", (currentAttempt + 1).toString());
+      window.location.reload();
+    }, 1500); // Beri jeda 1.5 detik agar backend sempat bernapas
+
+    return () => clearTimeout(timer);
+  }
+
+  // 3. Jika user akhirnya muncul, reset hitungannya
+  if (user) {
+    sessionStorage.removeItem("auth_retry");
+  }
+}, [user]);
+
+if (!user) {
+  return (
+    <div className="flex h-screen items-center justify-center bg-white">
+      <div className="text-center space-y-4">
+        <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+        <p className="text-slate-600 font-medium">Menghubungkan ke server...</p>
+        <p className="text-xs text-slate-400 italic">Mencoba sinkronisasi otomatis (Attempt {sessionStorage.getItem("auth_retry") || 0}/3)</p>
+      </div>
+    </div>
+  );
+}
+
   const [modalConfig, setModalConfig] = useState({
     isOpen: false,
-    type: 'success',
-    title: '',
-    message: ''
+    type: "success",
+    title: "",
+    message: "",
   });
-  
+
   //console.log("--- DEBUG UI COMPONENT ---");
   //console.log("Current User Object:", user);
   const [formData, setFormData] = useState({
@@ -34,8 +67,17 @@ export default function TicketForm() {
     ticketDescription: "",
     // Kita masukkan userLocation ke state jika user diperbolehkan
     // mengubah lokasi spesifik (misal: "Gedung A" ke "Gedung B")
-    userLocation: user?.location || "",
   });
+
+  useEffect(() => {
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        userLocation: user.location || "", // Isi otomatis saat user sudah ada
+      }));
+    }
+  }, [user]);
+
   if (!user) {
     return (
       <div className="p-8 text-center text-gray-500">Memuat data user...</div>
@@ -148,20 +190,20 @@ export default function TicketForm() {
       const result = await createTicket(formData, attachment, token);
 
       if (result.success) {
-       setModalConfig({
+        setModalConfig({
           isOpen: true,
-          type: 'success',
-          title: 'Berhasil!',
-          message: `Tiket ${result.data.ticketId} telah berhasil dibuat.`
+          type: "success",
+          title: "Berhasil!",
+          message: `Tiket ${result.data.ticketId} telah berhasil dibuat.`,
         });
         handleReset();
       }
     } catch (err) {
       setModalConfig({
         isOpen: true,
-        type: 'error',
-        title: 'Gagal Mengirim',
-        message: err.message || 'Terjadi kesalahan pada server.'
+        type: "error",
+        title: "Gagal Mengirim",
+        message: err.message || "Terjadi kesalahan pada server.",
       });
     } finally {
       setIsSubmitting(false);
@@ -202,24 +244,6 @@ export default function TicketForm() {
             to="/dashboard"
             icon={<Gauge size={22} />}
             label="Dashboard"
-            isOpen={navOpen}
-          />
-          <NavItem
-            to="/register"
-            icon={<Users size={22} />}
-            label="Register User"
-            isOpen={navOpen}
-          />
-          <NavItem
-            to="/edit-user"
-            icon={<CheckSquare size={22} />}
-            label="Edit User"
-            isOpen={navOpen}
-          />
-          <NavItem
-            to="/sa-search-sample"
-            icon={<BarChart size={22} />}
-            label="Search Samples"
             isOpen={navOpen}
           />
         </nav>
@@ -440,9 +464,9 @@ export default function TicketForm() {
           </div>
         </div>
       </main>
-      <Modal 
-        {...modalConfig} 
-        onClose={() => setModalConfig({ ...modalConfig, isOpen: false })} 
+      <Modal
+        {...modalConfig}
+        onClose={() => setModalConfig({ ...modalConfig, isOpen: false })}
       />
     </div>
   );
