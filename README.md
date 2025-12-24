@@ -17,20 +17,28 @@ tickets. It provides an intuitive interface for users to create, view, update, a
 - Authentication: JWT (JSON Web Tokens), bcrypt
 
 # Installation
+## Prerequisites
+- Node.js and npm installed
+- MongoDB database (local or cloud-based)
+
+## Steps
+
 1. Clone the repository:
    ```bash
    git clone
-   2. Install dependencies:
+   
+2. Install dependencies:
    ```bash
    npm install
-    3. Set up environment variables:
+
+3. Set up environment variables:
     Create a `.env` file in the root directory and add the following:
     ```
     PORT=5000
     MONGODB_URI=your_mongodb_connection_string
     JWT_SECRET=your_jwt_secret
     ```
-    4. Run the server:
+4. Run the server:
     ```bash
     npm run start
     5. Start the frontend:
