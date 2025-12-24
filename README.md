@@ -12,7 +12,7 @@ tickets. It provides an intuitive interface for users to create, view, update, a
 - Attachment support for tickets
 
 # Technologies Used
-- Frontend: HTML, CSS, JavaScript, React, Vite, Tailwind CSS
+- Frontend: HTML, CSS, JavaScript, React, Vite, Tailwind CSS, React Router, Lucide Icons, React Hook Form, React Query, React Toastify, Axios
 - Backend: Node.js, Express.js, MongoDB, Mongoose
 - Authentication: JWT (JSON Web Tokens), bcrypt
 
@@ -41,11 +41,13 @@ tickets. It provides an intuitive interface for users to create, view, update, a
 4. Run the server:
     ```bash
     npm run start
-    5. Start the frontend:
+
+5. Start the frontend:
     ```bash
     npm run dev
 
 # Usage
-- Access the application at `http://localhost:3000` in your web browser.
+- Access the application at `http://localhost:YOUR_PORT_NUMBER` in your web browser.
 - Register a new account or log in with existing credentials.
 - Create, view, update, and manage tickets through the user interface.
+
