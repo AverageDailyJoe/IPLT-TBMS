@@ -1,24 +1,16 @@
 // components/TicketList.jsx
 import { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
-import {
-  getAllTickets,
-  updateTicketStatus,
-} from "@/controllers/ticketControllers";
+import { getAllTickets } from "@/controllers/ticketControllers";
 import { UserContext } from "@/contexts/UserContext.jsx";
 import {
   FileText,
   ChevronLeft,
   ChevronRight,
   Eye,
-  MoreVertical,
   X,
   Menu,
-  Gauge,
-  Users,
-  CheckSquare,
   ClipboardPlus,
-  UsersRound,
 } from "lucide-react";
 
 const EmployeeDashboard = () => {
@@ -136,7 +128,7 @@ const EmployeeDashboard = () => {
                   Update Terakhir
                 </p>
                 <p className="font-medium text-slate-700">
-                   {new Date(ticket.updatedAt)
+                  {new Date(ticket.updatedAt)
                     .toLocaleString("id-ID", {
                       day: "2-digit",
                       month: "2-digit",
@@ -155,7 +147,7 @@ const EmployeeDashboard = () => {
             {/* Deskripsi Keluhan */}
             <div className="space-y-3">
               <h3 className="text-lg font-bold text-slate-800">
-                {ticket.reportType}  {ticket.ticketTitle}
+                {ticket.reportType} {ticket.ticketTitle}
               </h3>
               <div className="bg-slate-50 p-5 rounded-xl border border-slate-100">
                 <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">
@@ -253,9 +245,9 @@ const EmployeeDashboard = () => {
 
         <nav className="flex-1 px-3 py-4 space-y-2 overflow-y-auto">
           <NavItem
-            to="/dashboard"
-            icon={<Gauge size={22} />}
-            label="Dashboard"
+            to="/ticket/user/create-ticket"
+            icon={<ClipboardPlus size={22} />}
+            label="Create Ticket"
             isOpen={navOpen}
           />
         </nav>

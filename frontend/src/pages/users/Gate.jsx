@@ -20,7 +20,7 @@ const Gate = () => {
         // Redirect to the respective dashboard based on the role
         switch (role.toLowerCase()) {
           case 'user':
-            navigate('/home');
+            navigate('/dashboard');
             break;
           case 'sa':
             navigate('/main-sa-dashboard');
