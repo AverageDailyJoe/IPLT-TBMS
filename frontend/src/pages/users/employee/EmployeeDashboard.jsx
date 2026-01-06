@@ -1,7 +1,7 @@
 // components/TicketList.jsx
 import { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
-import { getAllTickets } from "@/controllers/ticketControllers";
+import { getUserTickets } from "@/controllers/ticketControllers";
 import { UserContext } from "@/contexts/UserContext.jsx";
 import {
   FileText,
@@ -16,6 +16,8 @@ import {
 const EmployeeDashboard = () => {
   const [tickets, setTickets] = useState([]);
   const [page, setPage] = useState(1);
+  const [attempt, setAttempt] = useState(0);
+
   const [totalPages, setTotalPages] = useState(1);
   const [filters, setFilters] = useState({
     status: "",
@@ -48,13 +50,37 @@ const EmployeeDashboard = () => {
 
   const fetchTickets = async () => {
     try {
-      const data = await getAllTickets({ ...filters, page, limit: 10 });
+      const data = await getUserTickets({ ...filters, page, limit: 10 });
       setTickets(data.tickets);
       setTotalPages(data.totalPages);
     } catch (err) {
       console.error(err);
     }
   };
+
+  if (!user?.dept) {
+    const timer = setTimeout(() => {
+      if (attempt < 3) {
+        window.location.reload();
+        setAttempt((prev) => prev + 1);
+      }
+    }, 1000);
+
+    return (
+      <div className="p-6">
+        <div className="bg-white rounded-lg shadow-md p-6 text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <h2 className="text-xl font-semibold mb-4">Loading...</h2>
+          <p>Mohon tunggu</p>
+          {attempt >= 3 && (
+            <p className="text-red-500 mt-2">
+              Gagal load data, mohon coba lagi.
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   // Di dalam komponen TicketList
   const [openDropdownId, setOpenDropdownId] = useState(null);
