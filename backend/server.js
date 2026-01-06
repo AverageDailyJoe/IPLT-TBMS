@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { usersRoutes } from "./routes/usersRoutes.js";
 
 import http from "http";
+import cors from "cors";
 import { reportRoutes } from "./routes/reportRoutes.js";
 import { hasilRoutes } from "./routes/hasilRoutes.js";
 import { anggotaRoutes } from "./routes/anggotaRoutes.js";
@@ -11,6 +12,17 @@ import listEndpoints from "express-list-endpoints";
 
 // Initializing Express app
 const app = express();
+
+// Enabling CORS for specific origins
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173", // Vite local
+      "https://nama-app-kamu.vercel.app", // Vercel
+    ],
+    credentials: true,
+  })
+);
 
 // Middleware to receive JSON
 app.use(express.json());
@@ -26,7 +38,7 @@ app.use('/uploads', express.static('uploads'));
 
 // Connecting to MongoDB using Mongoose
 mongoose
-  .connect("mongodb://127.0.0.1:27017/ticketing-master")
+  .connect(process.env.MONGO_URI)
   .then(() => {
     console.log("Koneksi Sukes");
 
