@@ -16,6 +16,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import TicketForm from "./pages/users/employee/formTicket";
 import TicketList from "./pages/users/employee/ticketList";
 import EmployeeDashboard from "./pages/users/employee/EmployeeDashboard";
+import SaTicketForm from "./pages/users/Sa/saFormTicket.jsx";
 import { useState, useEffect } from "react";
 import Modal from "./pages/Components/Modal";
 import { Toaster } from "react-hot-toast";
@@ -49,7 +50,7 @@ const { user } = useContext(UserContext);
     setModalConfig({ ...modalConfig, isOpen: false });
 
     // Eksekusi pembersihan session
-    localStorage.clear();
+    sessionStorage.clear();
     window.location.href = "/login";
   };
 
@@ -85,6 +86,7 @@ const { user } = useContext(UserContext);
             <Route path="/usermanagement" element={<UserManagement />} />
             <Route path="/edit-user" element={<EditUser />} />
             <Route path="/ticket" element={<TicketList />} />
+            <Route path="/ticket/sa/create-ticket" element={<SaTicketForm key={user?.id || "Loading"} />} />
 
             {/* Other Features */}
             <Route path="/ticket/user/create-ticket" element={<TicketForm key={user?.id || "Loading"} />} />

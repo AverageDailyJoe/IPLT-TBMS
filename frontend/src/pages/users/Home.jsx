@@ -15,8 +15,8 @@ function Home() {
   const handleLogout = () => {
     if (confirm("Confirm Logout?")) {
       setUser({ username: null, posts: [] });
-      localStorage.removeItem("username");
-      localStorage.removeItem("token");
+      sessionStorage.removeItem("username");
+      sessionStorage.removeItem("token");
       navigate("/");
     }
   };

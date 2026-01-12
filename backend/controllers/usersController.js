@@ -61,41 +61,41 @@ const registerUser = async (req, res) => {
 };
 
 /************************************ Login User ************************************/
+// backend/controllers/userController.js
 const loginUser = async (req, res) => {
-  // Grab data from request body
   const { username, password } = req.body;
+  
+  // 1. Buat sessionId unik
+  const sessionId = Date.now().toString();
 
-  // Check the fields are not empty
   if (!username || !password) {
     return res.status(400).json({ error: "Isi Semua Bidang" });
   }
 
-  // Check if username already exist
   const user = await User.findOne({ username });
   if (!user) {
     return res.status(400).json({ error: "Username atau Kata Sandi Salah." });
   }
 
-  // Check password
   const match = await bcrypt.compare(password, user.password);
   if (!match) {
     return res.status(400).json({ error: "Username atau Kata Sandi Salah." });
   }
 
-  const existingSession = await ActiveSession.findOne({ username });
-  if (existingSession && existingSession.statusLogin === true) {
-    return res
-      .status(403)
-      .json({ error: `User ${username} sedang login di device lain` });
-  }
-
   try {
-    // Create the JsonWebToken
-    const token = createToken(user._id);
+    // 2. UPDATE currentSessionId di database User
+    // Ini akan menggantikan ID sesi lama, sehingga sesi di PC lain akan tidak valid
+    await User.findByIdAndUpdate(user._id, { currentSessionId: sessionId });
 
-    // Get the user's name, location, and role
-    const { nama, location, role, dept, phone} = user;
+    // 3. Masukkan sessionId ke dalam JWT
+    // Pastikan fungsi createToken menerima parameter tambahan atau gunakan jwt.sign langsung
+    const token = jwt.sign(
+      { _id: user._id, sessionId: sessionId }, 
+      process.env.SECRET, 
+      { expiresIn: "1d" }
+    );
 
+    const { nama, location, role, dept, phone } = user;
     res.status(200).json({ username, nama, location, role, token, dept, phone });
   } catch (error) {
     res.status(500).json({ error: error.message });

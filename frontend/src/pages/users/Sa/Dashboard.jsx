@@ -59,7 +59,7 @@ const Dashboard = () => {
             isOpen={navOpen}
           />
           <NavItem
-            to="/ticket/create-ticket"
+            to="/ticket/sa/create-ticket"
             icon={<ClipboardPlus size={22} />}
             label="Create Ticket"
             isOpen={navOpen}

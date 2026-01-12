@@ -28,7 +28,7 @@ const getSamples = async () => {
 const getUserSamples = async () => {
   const res = await fetch("/api/samples/user", {
     headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
   });
 
@@ -65,7 +65,7 @@ const createSamples = async (formData) => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`, // Token untuk autentikasi
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`, // Token untuk autentikasi
       },
       body: JSON.stringify(formData), // Kirim formData sebagai body
     });
@@ -97,7 +97,7 @@ const kirimSamples = async ({ mrn, sentBy }) => {
       {
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -120,7 +120,7 @@ const otorisasiSamples = async ({ exmrn, authorizedBy }) => {
       {
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -142,7 +142,7 @@ const approvisasiSamples = async ({ exmrn, approvedBy }) => {
       {
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -164,7 +164,7 @@ const rejectSamples = async ({ exmrn, rejectedBy }) => {
       {
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -267,7 +267,7 @@ const addSamplesResult = async ({ id, result }) => {
       { hasilPemeriksaan: result },
       {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -282,7 +282,7 @@ const searchSampleByExmrn = async (exmrn) => {
     const response = await axios.get(`/api/samples/search/${exmrn}`, {
       // Added leading slash
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
     return response.data;
@@ -297,15 +297,15 @@ const searchAnggotaByNama = async (nama) => {
     const response = await axios.get(`/api/anggota/search/nama`, {
       params: { nama }, // Query parameter
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
     return response.data;
   } catch (error) {
      if (error.response?.status === 401) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("id"); // kalau kamu simpan user id
-    localStorage.removeItem("password"); // kalau masih ada
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("id"); // kalau kamu simpan user id
+    sessionStorage.removeItem("password"); // kalau masih ada
     window.location.href = "/login"; // auto redirect
   }
     console.error("Error:", error.response?.data || error.message);
@@ -318,15 +318,15 @@ const searchAnggotaByNip = async (nip) => {
     const response = await axios.get(`/api/anggota/search/nip`, {
       params: { nip }, // Query parameter
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
     return response.data;
   } catch (error) {
      if (error.response?.status === 401) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("id"); // kalau kamu simpan user id
-    localStorage.removeItem("password"); // kalau masih ada
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("id"); // kalau kamu simpan user id
+    sessionStorage.removeItem("password"); // kalau masih ada
 
     //window.location.href = "/login"; // auto redirect
   }
@@ -342,7 +342,7 @@ const searchAnggotaByNoAnggota = async (noAnggota) => {
       {
         // Added leading slash
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -358,7 +358,7 @@ const searchSampleByMrn = async (mrn) => {
     const response = await axios.get(`/api/samples/search/mrn/${mrn}`, {
       // Added leading slash
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
     return response.data;
@@ -370,8 +370,8 @@ const searchSampleByMrn = async (mrn) => {
 
 const getUserSamplesByDate = async (startDate, endDate) => {
   try {
-    // Get current user from localStorage
-    const user = JSON.parse(localStorage.getItem("user"));
+    // Get current user from sessionStorage
+    const user = JSON.parse(sessionStorage.getItem("user"));
 
     const response = await axios.get(`api/report`, {
       params: {
@@ -380,7 +380,7 @@ const getUserSamplesByDate = async (startDate, endDate) => {
         userId: user._id, // Add user ID to the request
       },
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
     return response.data;
@@ -401,7 +401,7 @@ const getSamplesImprovedWithAutoToday = async (startDate, endDate) => {
     const response = await axios.get(`/api/samples/get-samples-improved`, {
       params,
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
   } catch (error) {
@@ -433,7 +433,7 @@ export const getFacilitySamples = async (faskes, startDate, endDate) => {
     const response = await axios.get(`/api/samples/facility-samples`, {
       params,
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
 
@@ -470,7 +470,7 @@ const getAllSamples = async (startDate, endDate, hasilPemeriksaan) => {
     const response = await axios.get(`/api/samples/all-samples`, {
       params,
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
 
@@ -499,7 +499,7 @@ export const updateHasilPemeriksaan = async (exmrn, hasilPemeriksaan) => {
       },
       {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       }
     );
@@ -519,7 +519,7 @@ export const getDashboardStats = async (token) => {
   try {
     const response = await fetch("/api/samples/sample-dashboard", {
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
 
@@ -538,7 +538,7 @@ export const getDashboardStats = async (token) => {
 export const getSampleStatsByDate = async (date) => {
   const response = await fetch("/api/samples/stats-samplebydate", {
     headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
     params: {
       date: date.toISOString(),

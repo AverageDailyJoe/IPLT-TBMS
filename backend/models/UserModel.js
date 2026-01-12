@@ -30,7 +30,8 @@ const UserSchema = new mongoose.Schema(
     role: {
       type: String,
       required: true,
-    }
+    },
+    currentSessionId: { type: String, default: null }
   },
   { timestamps: true }
 );

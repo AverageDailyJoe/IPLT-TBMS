@@ -26,16 +26,16 @@ useEffect(() => {
 
   const handleCloseAndLogout = () => {
     setShowExpiredModal(false);
-    localStorage.removeItem("token");
-    localStorage.clear(); // Bersihkan semua sisa session
+    sessionStorage.removeItem("token");
+    sessionStorage.clear(); // Bersihkan semua sisa session
     window.location.href = "/login"; // Tendang ke login
   };
 
   const handleLogout = () => {
     if (confirm("Confirm Logout?")) {
       setUser({ username: null });
-      localStorage.removeItem("username");
-      localStorage.removeItem("token");
+      sessionStorage.removeItem("username");
+      sessionStorage.removeItem("token");
       navigate("/");
     }
   };

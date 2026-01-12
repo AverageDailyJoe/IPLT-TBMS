@@ -44,7 +44,7 @@ const UserManagement = () => {
       setError(null); // Bersihkan error setiap kali fetch
       const res = await fetch("/api/users", {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         },
       });
       if (!res.ok) {

@@ -48,7 +48,7 @@ export const createTicket = async (formData, attachment, token) => {
 };
 
 const getAuthHeaders = () => ({
-  Authorization: `Bearer ${localStorage.getItem("token")}`,
+  Authorization: `Bearer ${sessionStorage.getItem("token")}`,
 });
 
 // 1. Fungsi untuk SA (Admin) - Dengan dukungan filter nantinya
@@ -78,7 +78,7 @@ export const getUserTickets = async () => {
 
 // 3. Fungsi Update Status Tiket
 export const updateTicketStatus = async (id, newStatus) => {
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
   try {
     const response = await axios.patch(
       `/api/tickets/${id}/status`,

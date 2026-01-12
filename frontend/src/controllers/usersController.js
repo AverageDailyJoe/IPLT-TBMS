@@ -20,15 +20,16 @@ const loginUser = async (username, password) => {
     throw Error(data.error);
   }
 
-  localStorage.setItem("token", data.token);
-  localStorage.setItem("role", data.role);
-  localStorage.setItem("phone", data.phone);
-  localStorage.setItem("dept", data.dept);
-  localStorage.setItem("username", data.username);
-  localStorage.setItem("location", data.location);
-  localStorage.setItem("nama", data.nama);
+  sessionStorage.setItem("token", data.token);
+  sessionStorage.setItem("role", data.role);
+  sessionStorage.setItem("phone", data.phone);
+  sessionStorage.setItem("dept", data.dept);
+  sessionStorage.setItem("username", data.username);
+  sessionStorage.setItem("location", data.location);
+  sessionStorage.setItem("nama", data.nama);
 
-  //UNTUK DEBUG KOMEN LAGI KALAU GA DIPAKAI console.log("Token disimpan:", localStorage.getItem("token"));
+  //UNTUK DEBUG KOMEN LAGI KALAU GA DIPAKAI 
+  console.log("Token disimpan:", sessionStorage.getItem("token"));
 
   return data;
 };
@@ -114,14 +115,14 @@ const registerUser = async (
 
   console.log("User registered successfully. Setting local storage items...");
 
-  localStorage.setItem("nama", data.nama);
-  localStorage.setItem("dept", data.dept);
-  localStorage.setItem("phone", data.phone);
-  localStorage.setItem("username", data.username);
-  localStorage.setItem("password", data.password);
-  localStorage.setItem("token", data.token);
-  localStorage.setItem("location", data.location);
-  localStorage.setItem("role", data.role);
+  sessionStorage.setItem("nama", data.nama);
+  sessionStorage.setItem("dept", data.dept);
+  sessionStorage.setItem("phone", data.phone);
+  sessionStorage.setItem("username", data.username);
+  sessionStorage.setItem("password", data.password);
+  sessionStorage.setItem("token", data.token);
+  sessionStorage.setItem("location", data.location);
+  sessionStorage.setItem("role", data.role);
 
   console.log("Local storage items set successfully.");
 
@@ -133,7 +134,7 @@ const changeName = async (id, nama) => {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
     body: JSON.stringify({ id, nama }),
   });
@@ -152,7 +153,7 @@ const changeusername = async (id, username) => {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
     body: JSON.stringify({ id, username }),
   });
@@ -171,7 +172,7 @@ const changePassword = async (id, password) => {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
     body: JSON.stringify({ id, password }),
   });
@@ -190,7 +191,7 @@ const changeRoleUser = async (id, role) => {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
     body: JSON.stringify({ id, role }),
   });
@@ -217,7 +218,7 @@ const updateUser = async (id, userData) => {
     headers: {
       "Content-Type": "application/json",
       // 3. Jangan lupa sertakan token otorisasi
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
     body: JSON.stringify(payload),
   });
@@ -238,7 +239,7 @@ const deleteUser = async (id) => {
     method: "DELETE",
     headers: {
       // PERBAIKAN: Tambahkan header Authorization agar lolos middleware 'auth'
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
   });
 
@@ -256,7 +257,7 @@ const searchUserByusername = async (username) => {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
   });
 
@@ -267,8 +268,8 @@ const searchUserByusername = async (username) => {
       console.error("Akses ditolak! Token tidak valid atau sesi berakhir.");
 
       // Lakukan aksi logout
-      localStorage.removeItem("token");
-      localStorage.removeItem("username");
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("username");
       window.location.href = "/login";
 
       // Tetap lempar error agar komponen tahu ada masalah sebelum redirect
@@ -290,7 +291,7 @@ export const getUserRole = async (username) => {
   try {
     const response = await fetch(`/api/users/role?username=${username}`, {
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
 
@@ -309,7 +310,7 @@ export const getUserById = async (id) => {
   try {
     const response = await fetch(`/api/users/search${id}`, {
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
 
@@ -328,7 +329,7 @@ export const getUserByNama = async (nama) => {
   try {
     const response = await fetch(`/api/users?nama=${nama}`, {
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     });
 

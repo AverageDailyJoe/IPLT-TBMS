@@ -14,7 +14,7 @@ const getPosts = async () => {
 const getUserPosts = async () => {
   const res = await fetch("/api/posts/user", {
     headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
   });
 
@@ -37,7 +37,7 @@ const createPost = async (title, body) => {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
     body: JSON.stringify({ title, body }),
   });
@@ -56,7 +56,7 @@ const deletePost = async (_id) => {
   const res = await fetch(`/api/posts/${_id}`, {
     method: "DELETE",
     headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
   });
 
@@ -79,7 +79,7 @@ const updatePost = async (_id, title, body) => {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
     },
     body: JSON.stringify({ title, body }),
   });

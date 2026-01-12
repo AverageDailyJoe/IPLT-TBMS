@@ -39,10 +39,9 @@ mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
     console.log("MongoDB Connected");
-
-    app.listen(process.env.PORT || 4000, () => {
-      console.log("Server running on port", process.env.PORT || 4000);
-      console.log(listEndpoints(app));
+    const PORT = 4000;
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Backend running on http://192.168.21.241:${PORT}`);
     });
   })
   .catch((err) => console.log("Mongo error:", err));

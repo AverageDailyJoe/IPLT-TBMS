@@ -4,7 +4,7 @@ export async function apiFetch(url, options = {}, showServerMessage, onLogout) {
       ...options,
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
         ...(options.headers || {}),
       },
     });
@@ -17,10 +17,10 @@ export async function apiFetch(url, options = {}, showServerMessage, onLogout) {
         if (showServerMessage) {
           showServerMessage("⚠️ Sesi berakhir, silakan login ulang");
         }
-        // Bersihkan localStorage
-        localStorage.removeItem("token");
-        localStorage.removeItem("username");
-        localStorage.removeItem("password");
+        // Bersihkan session
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("username");
+        sessionStorage.removeItem("password");
 
         // Redirect ke login
         if (onLogout) onLogout();

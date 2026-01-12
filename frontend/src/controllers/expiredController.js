@@ -15,7 +15,7 @@ api.interceptors.response.use(
       // Panggil langsung, tidak perlu modal custom!
       toast.error(message, { id: 'auth-error' }); 
 
-      localStorage.clear();
+      sessionStorage.clear();
       // Beri jeda 2 detik agar user sempat baca toast
       setTimeout(() => {
         window.location.href = "/login";

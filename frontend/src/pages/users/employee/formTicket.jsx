@@ -23,7 +23,7 @@ useEffect(() => {
   const currentAttempt = parseInt(sessionStorage.getItem("auth_retry") || "0");
 
   // 2. Jika user masih kosong padahal harusnya ada (karena ada token)
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
   
   if (token && !user && currentAttempt < 3) {
     const timer = setTimeout(() => {
@@ -183,7 +183,7 @@ if (!user) {
     if (!validateForm()) return;
 
     setIsSubmitting(true);
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     try {
       // Payload hanya berisi data yang relevan dengan masalah (Ticket)

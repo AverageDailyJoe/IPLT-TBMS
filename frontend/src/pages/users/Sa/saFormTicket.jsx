@@ -15,7 +15,7 @@ import {
 import { createTicket } from "@/controllers/ticketControllers.js";
 import Modal from "@/pages/Components/Modal";
 
-export default function TicketForm() {
+export default function SaTicketForm() {
   const { user } = useContext(UserContext);
 
   const [modalConfig, setModalConfig] = useState({
@@ -140,7 +140,7 @@ export default function TicketForm() {
     if (!validateForm()) return;
 
     setIsSubmitting(true);
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     try {
       // Payload hanya berisi data yang relevan dengan masalah (Ticket)
