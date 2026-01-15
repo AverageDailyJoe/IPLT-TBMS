@@ -81,11 +81,6 @@ function LoginCard() {
             required
           />
         </div>
-        <div className="form-options">
-          <a href="#" className="forgot-password">
-            Lupa password?
-          </a>
-        </div>
         <button type="submit" className="login-button">
           Login
         </button>
