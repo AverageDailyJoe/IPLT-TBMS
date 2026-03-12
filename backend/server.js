@@ -5,12 +5,13 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 
+import requestIp from "request-ip";
 import { usersRoutes } from "./routes/usersRoutes.js";
 import { reportRoutes } from "./routes/reportRoutes.js";
 import { hasilRoutes } from "./routes/hasilRoutes.js";
 import { anggotaRoutes } from "./routes/anggotaRoutes.js";
 import { ticketRoutes } from "./routes/ticketRoutes.js";
-
+import { dashboardRoutes } from "./routes/dashboardRoutes.js";
 import listEndpoints from "express-list-endpoints";
 
 const app = express();
@@ -26,13 +27,20 @@ app.use(
 /* Middleware */
 app.use(express.json());
 app.use("/uploads", express.static("uploads"));
-
+app.use((req, res, next) => {
+  const clientIp = requestIp.getClientIp(req);
+  console.log(
+    `[${new Date().toISOString()}] ${req.method} ${req.originalUrl} - IP: ${clientIp}`
+  );
+  next();
+});
 /* Routes */
 app.use("/api/users", usersRoutes);
 app.use("/api/report", reportRoutes);
 app.use("/api/hasil", hasilRoutes);
 app.use("/api/anggota", anggotaRoutes);
 app.use("/api/tickets", ticketRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 /* MongoDB */
 mongoose

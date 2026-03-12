@@ -17,6 +17,7 @@
     "@radix-ui/react-slot": "^1.2.3",
     "axios": "^1.7.9",
     "chart.js": "^4.4.9",
+    "chartjs": "^0.3.24",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "html2pdf.js": "^0.10.3",

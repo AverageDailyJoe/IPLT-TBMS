@@ -166,6 +166,14 @@ const EmployeeDashboard = () => {
                     .replace(/\./g, ":")}{" "}
                 </p>
               </div>
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-slate-400 uppercase">
+                  Dibuka Oleh
+                </p>
+                <p className="font-medium text-slate-700">
+                  {ticket.openedBy || "Belum Dibuka"}
+                </p>
+              </div>
             </div>
 
             <hr className="border-slate-100" />
@@ -316,7 +324,7 @@ const EmployeeDashboard = () => {
                         <option key={s} value={s}>
                           {s}
                         </option>
-                      )
+                      ),
                     )}
                   </select>
                 </div>
@@ -386,7 +394,7 @@ const EmployeeDashboard = () => {
                         <td className="p-4">
                           {t.attachment ? (
                             <a
-                              href={`http://172.26.16.1:4000/${t.attachment}`}
+                              href={`http://192.168.21.241:4000/${t.attachment}`}
                               target="_blank"
                               className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition-colors duration-150"
                             >

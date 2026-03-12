@@ -17,45 +17,41 @@ import Modal from "@/pages/Components/Modal";
 
 export default function SaTicketForm() {
   const { user } = useContext(UserContext);
-  useEffect(() => {
-    // 1. Ambil hitungan attempt dari storage (bukan state React)
-    const currentAttempt = parseInt(
-      sessionStorage.getItem("auth_retry") || "0"
-    );
 
-    // 2. Jika user masih kosong padahal harusnya ada (karena ada token)
-    const token = sessionStorage.getItem("token");
+useEffect(() => {
+  // 1. Ambil hitungan attempt dari storage (bukan state React)
+  const currentAttempt = parseInt(sessionStorage.getItem("auth_retry") || "0");
 
-    if (token && !user && currentAttempt < 3) {
-      const timer = setTimeout(() => {
-        sessionStorage.setItem("auth_retry", (currentAttempt + 1).toString());
-        window.location.reload();
-      }, 1500); // Beri jeda 1.5 detik agar backend sempat bernapas
+  // 2. Jika user masih kosong padahal harusnya ada (karena ada token)
+  const token = sessionStorage.getItem("token");
+  
+  if (token && !user && currentAttempt < 3) {
+    const timer = setTimeout(() => {
+      sessionStorage.setItem("auth_retry", (currentAttempt + 1).toString());
+      window.location.reload();
+    }, 1500); // Beri jeda 1.5 detik agar backend sempat bernapas
 
-      return () => clearTimeout(timer);
-    }
-
-    // 3. Jika user akhirnya muncul, reset hitungannya
-    if (user) {
-      sessionStorage.removeItem("auth_retry");
-    }
-  }, [user]);
-  if (!user) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-white">
-        <div className="text-center space-y-4">
-          <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-slate-600 font-medium">
-            Menghubungkan ke server...
-          </p>
-          <p className="text-xs text-slate-400 italic">
-            Mencoba sinkronisasi otomatis (Attempt{" "}
-            {sessionStorage.getItem("auth_retry") || 0}/3)
-          </p>
-        </div>
-      </div>
-    );
+    return () => clearTimeout(timer);
   }
+
+  // 3. Jika user akhirnya muncul, reset hitungannya
+  if (user) {
+    sessionStorage.removeItem("auth_retry");
+  }
+}, [user]);
+
+if (!user) {
+  return (
+    <div className="flex h-screen items-center justify-center bg-white">
+      <div className="text-center space-y-4">
+        <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+        <p className="text-slate-600 font-medium">Menghubungkan ke server...</p>
+        <p className="text-xs text-slate-400 italic">Mencoba sinkronisasi otomatis (Attempt {sessionStorage.getItem("auth_retry") || 0}/3)</p>
+      </div>
+    </div>
+  );
+}
+
   const [modalConfig, setModalConfig] = useState({
     isOpen: false,
     type: "success",
@@ -71,8 +67,17 @@ export default function SaTicketForm() {
     ticketDescription: "",
     // Kita masukkan userLocation ke state jika user diperbolehkan
     // mengubah lokasi spesifik (misal: "Gedung A" ke "Gedung B")
-    userLocation: user?.location || "",
   });
+
+  useEffect(() => {
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        userLocation: user.location || "", // Isi otomatis saat user sudah ada
+      }));
+    }
+  }, [user]);
+
   if (!user) {
     return (
       <div className="p-8 text-center text-gray-500">Memuat data user...</div>
