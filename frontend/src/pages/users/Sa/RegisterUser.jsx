@@ -1,16 +1,39 @@
 import { useState, useContext } from "react";
-import { useNavigate, Link } from "react-router-dom"; // Import Link
+import { useNavigate, Link } from "react-router-dom";
 import { registerUser } from "../../../controllers/usersController";
 import { UserContext } from "../../../contexts/UserContext";
 import Alert from "../../../Components/Alert";
+import {
+  Gauge,
+  CheckSquare,
+  ClipboardPlus,
+  BookCheck,
+  UsersRound,
+  Menu,
+  X,
+} from "lucide-react";
 
-const Register = () => {
+// ─── Nav Item ─────────────────────────────────────────────────────────────────
+
+const NavItem = ({ to, icon, label, isOpen }) => (
+  <Link
+    to={to}
+    className="flex items-center p-3 text-gray-500 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-all group"
+  >
+    <div className="flex-shrink-0 group-hover:scale-110 transition-transform">{icon}</div>
+    {isOpen && <span className="ml-3 font-medium text-sm truncate">{label}</span>}
+  </Link>
+);
+
+// ─── Register Page ────────────────────────────────────────────────────────────
+
+const RegisterUser = () => {
   const { setUser } = useContext(UserContext);
   const navigate = useNavigate();
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [navOpen, setNavOpen] = useState(false);
-  
+
   const [formData, setFormData] = useState({
     nama: "",
     dept: "",
@@ -18,13 +41,12 @@ const Register = () => {
     username: "",
     password: "",
     passwordConfirm: "",
-    location:"",
+    location: "",
     role: "",
   });
 
   const handleRegister = async (e) => {
     e.preventDefault();
-
     try {
       await registerUser(
         formData.nama,
@@ -38,129 +60,169 @@ const Register = () => {
       );
       setUser({ nama: formData.nama, posts: [] });
       setSuccess("Registration successful! You can now log in.");
-      navigate('/register');
+      navigate("/register");
     } catch (error) {
       setError(error.message);
       setSuccess(null);
     }
   };
 
-  const openNav = () => {
-    setNavOpen(true);
-  };
-
-  const closeNav = () => {
-    setNavOpen(false);
-  };
+  const handleChange = (field) => (e) =>
+    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
 
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Burger Icon */}
-            <button
-              onClick={openNav}
-              className="fixed z-50 p-2 top-4 left-4 text-gray-700 hover:text-gray-900"
-            >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-      
-            {/* Side Navigation */}
-            <div 
-              id="mySidenav"
-              className={`fixed h-full top-0 left-0 bg-white shadow-lg overflow-x-hidden transition-all duration-300 z-40
-                ${navOpen ? 'w-64' : 'w-0'}`}
-            >
-              <button 
-                onClick={closeNav}
-                className="absolute top-2 right-4 text-gray-500 hover:text-gray-700 text-3xl"
-              >
-                &times;
-              </button>
-              <div className="p-4 pt-16">
-                <div className="space-y-2">
-                  <Link to="/sa-dashboard" className="block py-2 px-3 hover:bg-gray-100 rounded">Dashboard</Link>
-                  <Link to="/edit-user" className="block py-2 px-3 hover:bg-gray-100 rounded">Edit User</Link>
-                  <Link to="/role" className="block py-2 px-3 hover:bg-gray-100 rounded">Login As Role</Link>
-                </div>
+    <div className="flex min-h-screen bg-gray-50 font-sans overflow-hidden">
+
+      {/* ── Sidebar ────────────────────────────────────────────────────────── */}
+      <aside
+        className={`bg-white shadow-xl transition-all duration-300 ease-in-out flex flex-col z-50 shrink-0
+          ${navOpen ? "w-56" : "w-[68px]"}`}
+      >
+        <div className="p-4 flex items-center justify-between border-b border-gray-100">
+          <button
+            onClick={() => setNavOpen((v) => !v)}
+            className="p-2 hover:bg-gray-100 rounded-lg text-gray-500"
+          >
+            {navOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
+
+        <nav className="flex-1 px-2 py-4 space-y-1 overflow-y-auto">
+          <NavItem to="/main-sa-dashboard"                icon={<Gauge size={20} />}        label="Dashboard User" isOpen={navOpen} />
+          <NavItem to="/edit-user"               icon={<CheckSquare size={20} />}  label="Edit User"     isOpen={navOpen} />
+          <NavItem to="/ticket/sa/create-ticket" icon={<ClipboardPlus size={20} />} label="Create Ticket" isOpen={navOpen} />
+          <NavItem to="/ticket"                  icon={<BookCheck size={20} />}    label="Ticket List"   isOpen={navOpen} />
+          <NavItem to="/GateSA"                  icon={<UsersRound size={20} />}   label="Login As"      isOpen={navOpen} />
+        </nav>
+      </aside>
+
+      {/* ── Main Content ───────────────────────────────────────────────────── */}
+      <main className="flex-1 overflow-y-auto p-6 md:p-8">
+
+        {/* Page Header */}
+        <header className="mb-7">
+          <h1 className="text-2xl font-bold text-gray-800">Register User</h1>
+          <p className="text-sm text-gray-400 mt-1">Buat akun pengguna baru</p>
+        </header>
+
+        {/* Form Card */}
+        <div className="max-w-xl bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+          <form onSubmit={handleRegister} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                Nama
+              </label>
+              <input
+                type="text"
+                placeholder="Nama lengkap"
+                className="input block w-full"
+                value={formData.nama}
+                onChange={handleChange("nama")}
+                autoFocus
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                Departemen
+              </label>
+              <input
+                type="text"
+                placeholder="Departemen"
+                className="input block w-full"
+                value={formData.dept}
+                onChange={handleChange("dept")}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                Telepon
+              </label>
+              <input
+                type="text"
+                placeholder="Nomor telepon"
+                className="input block w-full"
+                value={formData.phone}
+                onChange={handleChange("phone")}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                Username
+              </label>
+              <input
+                type="text"
+                placeholder="Username"
+                className="input block w-full"
+                value={formData.username}
+                onChange={handleChange("username")}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Password
+                </label>
+                <input
+                  type="password"
+                  placeholder="Password"
+                  className="input block w-full"
+                  value={formData.password}
+                  onChange={handleChange("password")}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Konfirmasi Password
+                </label>
+                <input
+                  type="password"
+                  placeholder="Ulangi password"
+                  className="input block w-full"
+                  value={formData.passwordConfirm}
+                  onChange={handleChange("passwordConfirm")}
+                />
               </div>
             </div>
 
-      {/* Registration Form (Centered) */}
-      <div 
-        id="main"
-        className={`min-h-screen transition-all duration-300 ${navOpen ? 'ml-64' : 'ml-0'}`}
-      >
-      <div className="flex-grow flex justify-center items-center">
-        <section className="card w-1/2">
-          <h1 className="title text-center">Create a new account</h1>
-          <form onSubmit={handleRegister} className="p-4">
-            <input
-              type="text"
-              placeholder="Nama"
-              className="input block w-full"
-              value={formData.nama}
-              onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
-              autoFocus
-            />
-            <input
-              type="text"
-              placeholder="Departemen"
-              className="input block w-full"
-              value={formData.dept}
-              onChange={(e) => setFormData({ ...formData, dept: e.target.value })}
-            />
-            <input
-              type="text"
-              placeholder="Telepon"
-              className="input block w-full"
-              value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            />
-            <input
-              type="username"
-              placeholder="Username"
-              className="input block w-full"
-              value={formData.username}
-              onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              className="input block w-full"
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            />
-            <input
-              type="password"
-              placeholder="Confirm Password"
-              className="input block w-full"
-              value={formData.passwordConfirm}
-              onChange={(e) => setFormData({ ...formData, passwordConfirm: e.target.value })}
-            />
-            <input
-            type="text"
-            placeholder="Lokasi"
-            className="input block w-full"
-            value={formData.location}
-            onChange={(e) => setFormData({ ...formData, location: e.target.value})}
-            />
-            <input
-              type="text"
-              placeholder="Role"
-              className="input block w-full"
-              value={formData.role}
-              onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-            />
-            <button className="btn w-full">Register</button>
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                Lokasi
+              </label>
+              <input
+                type="text"
+                placeholder="Lokasi"
+                className="input block w-full"
+                value={formData.location}
+                onChange={handleChange("location")}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                Role
+              </label>
+              <input
+                type="text"
+                placeholder="Role"
+                className="input block w-full"
+                value={formData.role}
+                onChange={handleChange("role")}
+              />
+            </div>
+
+            <button className="btn w-full mt-2">Register</button>
           </form>
-          {error && <Alert msg={error} />}
-          {success && <Alert msg={success} type="success" />}
-        </section>
-      </div>
-      </div>
+
+          {error   && <div className="mt-4"><Alert msg={error} /></div>}
+          {success && <div className="mt-4"><Alert msg={success} type="success" /></div>}
+        </div>
+      </main>
     </div>
   );
 };
 
-export default Register;
+export default RegisterUser;

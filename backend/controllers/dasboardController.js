@@ -5,7 +5,9 @@ import Ticket from "../models/ticketModel.js";
 
 function getLast30DaysByWeek() {
   const now = new Date();
-  return [3, 2, 1, 0].map((i) => {
+  const relativeLabels = ["3 Minggu Lalu", "2 Minggu Lalu", "Minggu Lalu", "Minggu Ini"];
+
+  return [3, 2, 1, 0].map((i, index) => {
     const end = new Date(now);
     end.setDate(now.getDate() - i * 7);
     end.setHours(23, 59, 59, 999);
@@ -14,7 +16,7 @@ function getLast30DaysByWeek() {
     start.setDate(end.getDate() - 6);
     start.setHours(0, 0, 0, 0);
 
-    return { label: `Week ${4 - i}`, start, end };
+    return { label: relativeLabels[index], start, end };
   });
 }
 
@@ -29,13 +31,12 @@ export const getDashboardStats = async (req, res) => {
 
     const weeks = getLast30DaysByWeek();
 
-    // ── Stat card values ────────────────────────────────────────────────────
-    // Field yang benar adalah "ticketStatus", bukan "status"
+    // ── Stat card values ──────────────────────────────────────────────────────
     const [
       totalUsers,
-      buka,         // was: openTickets
-      tutup,        // was: tutupTickets
-      escalated,    // was: escalateTickets — enum aslinya "Escalated" bukan "Escalate"
+      buka,
+      tutup,
+      escalated,
       batal,
       baru,
       totalTickets,
@@ -44,54 +45,73 @@ export const getDashboardStats = async (req, res) => {
       User.countDocuments(),
       Ticket.countDocuments({ ticketStatus: "Buka" }),
       Ticket.countDocuments({ ticketStatus: "Tutup" }),
-      Ticket.countDocuments({ ticketStatus: "Escalated" }), // ← fix typo "Escalate" → "Escalated"
+      Ticket.countDocuments({ ticketStatus: "Escalated" }),
       Ticket.countDocuments({ ticketStatus: "Batal" }),
       Ticket.countDocuments({ ticketStatus: "Baru" }),
       Ticket.countDocuments(),
       Ticket.countDocuments({ createdAt: { $gte: thirtyDaysAgo } }),
     ]);
 
-    // ── Chart 1: Tickets by Status (Doughnut) ─────────────────────────────
-    // Aggregate pada field "ticketStatus", bukan "status"
+    // ── Chart 1: Tickets by Status (Doughnut) ────────────────────────────────
     const ticketsByStatusRaw = await Ticket.aggregate([
       { $group: { _id: "$ticketStatus", count: { $sum: 1 } } },
     ]);
-
     const ticketsByStatus = ticketsByStatusRaw.reduce(
       (acc, { _id, count }) => ({ ...acc, [_id]: count }),
-      // Default 0 untuk semua nilai enum yang mungkin
       { Baru: 0, Buka: 0, Tutup: 0, Escalated: 0, Batal: 0 }
     );
 
-    // ── Chart 2: Tickets Created per Week (Bar) ────────────────────────────
-    // createdAt ada di model, aman dipakai
-    const ticketsPerWeek = await Promise.all(
-      weeks.map(async ({ label, start, end }) => ({
-        label,
-        created: await Ticket.countDocuments({
-          createdAt: { $gte: start, $lte: end },
-        }),
-      }))
+    // ── Chart 2: Tiket Dibuat + Selesai + Escalated per Week (Grouped Bar) ───
+    // Ketiga dataset digabung dalam satu loop agar efisien (3 query per minggu)
+    const weeklyComparison = await Promise.all(
+      weeks.map(async ({ label, start, end }) => {
+        const [created, resolved, escalatedWeek] = await Promise.all([
+          // Dibuat: berdasarkan createdAt
+          Ticket.countDocuments({
+            createdAt: { $gte: start, $lte: end },
+          }),
+          // Selesai: status Tutup, berdasarkan updatedAt sebagai proxy closedAt
+          Ticket.countDocuments({
+            ticketStatus: "Tutup",
+            updatedAt: { $gte: start, $lte: end },
+          }),
+          // Escalated: status Escalated, berdasarkan updatedAt sebagai proxy escalatedAt
+          Ticket.countDocuments({
+            ticketStatus: "Escalated",
+            updatedAt: { $gte: start, $lte: end },
+          }),
+        ]);
+        return { label, created, resolved, escalatedWeek };
+      })
     );
 
-    // ── Chart 3: Tickets Resolved (Tutup) per Week (Line) ─────────────────
-    // Model tidak punya field "resolvedAt" → pakai "updatedAt" sebagai proxy
-    // (updatedAt berubah saat status di-update ke "Tutup")
-    const ticketsResolvedPerWeek = await Promise.all(
-      weeks.map(async ({ label, start, end }) => ({
-        label,
-        resolved: await Ticket.countDocuments({
-          ticketStatus: "Tutup",          // ← field & value yang benar
-          updatedAt: { $gte: start, $lte: end }, // ← pakai updatedAt, bukan resolvedAt
-        }),
-      }))
+    // ── Chart 3: Rata-rata waktu penyelesaian per minggu (Line) ───────────────
+    // Hitung selisih updatedAt - createdAt untuk tiket Tutup, per minggu
+    // Hasilnya dalam jam (hours)
+    const avgResolutionTime = await Promise.all(
+      weeks.map(async ({ label, start, end }) => {
+        const closedTickets = await Ticket.find({
+          ticketStatus: "Tutup",
+          updatedAt: { $gte: start, $lte: end },
+        }).select("createdAt updatedAt");
+
+        if (closedTickets.length === 0) return { label, avgHours: 0 };
+
+        const totalMs = closedTickets.reduce((sum, t) => {
+          return sum + (new Date(t.updatedAt) - new Date(t.createdAt));
+        }, 0);
+
+        const avgMs = totalMs / closedTickets.length;
+        const avgHours = parseFloat((avgMs / (1000 * 60 * 60)).toFixed(1));
+
+        return { label, avgHours };
+      })
     );
 
     res.json({
       totalUsers,
       totalTickets,
       newTicketsLast30,
-      // Stat cards per status
       buka,
       tutup,
       escalated,
@@ -99,8 +119,8 @@ export const getDashboardStats = async (req, res) => {
       baru,
       // Charts
       ticketsByStatus,
-      ticketsPerWeek,
-      ticketsResolvedPerWeek,
+      weeklyComparison,    // Gabungan: created + resolved + escalatedWeek per minggu
+      avgResolutionTime,   // Rata-rata jam penyelesaian per minggu
     });
   } catch (err) {
     console.error("Dashboard stats error:", err);

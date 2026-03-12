@@ -2,14 +2,21 @@ import { useState, useEffect, useContext } from "react";
 import { UserContext } from "@/contexts/UserContext.jsx";
 import { Link } from "react-router-dom";
 import {
-  AlertCircle,
-  Upload,
-  X,
-  CheckCircle,
-  Menu,
   Users,
   CheckSquare,
-  BarChart,
+  AlertTriangle,
+  Menu,
+  X,
+  ClipboardPlus,
+  BookCheck,
+  UsersRound,
+  Upload,
+  Clock,
+  TicketIcon,
+  ShieldAlert,
+  XCircle,
+  BarChart2,
+  Timer,
   Gauge,
 } from "lucide-react";
 import { createTicket } from "@/controllers/ticketControllers.js";
@@ -225,45 +232,25 @@ if (!user) {
   return (
     // Background diubah menjadi abu-abu cerah, padding ditambahkan
     <div className="flex min-h-screen bg-gray-50">
-      {/* --- SIDEBAR --- */}
       <aside
-        className={`bg-white shadow-xl transition-all duration-300 ease-in-out flex flex-col z-50 shrink-0
-      ${navOpen ? "w-64" : "w-20"}`}
+        className={`bg-white shadow-xl flex flex-col z-50 shrink-0 transition-all duration-300
+          ${navOpen ? "w-56" : "w-[68px]"}`}
       >
-        <div className="p-6 flex items-center justify-between border-b border-gray-100">
+        <div className="p-4 border-b border-gray-100">
           <button
-            onClick={() => setNavOpen(!navOpen)}
-            className="p-2 hover:bg-gray-100 rounded-lg text-gray-500"
+            onClick={() => setNavOpen((v) => !v)}
+            className="p-2 hover:bg-gray-100 rounded-lg text-gray-400"
           >
-            {navOpen ? <X size={20} /> : <Menu size={20} />}
+            {navOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-2 overflow-y-auto">
-          <NavItem
-            to="/dashboard"
-            icon={<Gauge size={22} />}
-            label="Dashboard"
-            isOpen={navOpen}
-          />
-          <NavItem
-            to="/register"
-            icon={<Users size={22} />}
-            label="Register User"
-            isOpen={navOpen}
-          />
-          <NavItem
-            to="/edit-user"
-            icon={<CheckSquare size={22} />}
-            label="Edit User"
-            isOpen={navOpen}
-          />
-          <NavItem
-            to="/sa-search-sample"
-            icon={<BarChart size={22} />}
-            label="Search Samples"
-            isOpen={navOpen}
-          />
+        <nav className="flex-1 px-2 py-4 space-y-1">
+          <NavItem to="/main-sa-dashboard"       icon={<Gauge size={20} />}         label="Dashboard" isOpen={navOpen} />
+          <NavItem to="/register"                icon={<Users size={20} />} label="Register User" isOpen={navOpen} />
+          <NavItem to="/edit-user"               icon={<CheckSquare size={20} />}   label="Edit User"     isOpen={navOpen} />
+          <NavItem to="/ticket"                  icon={<BookCheck size={20} />}     label="Ticket List"   isOpen={navOpen} />
+          <NavItem to="/GateSA"                  icon={<UsersRound size={20} />}    label="Login As"      isOpen={navOpen} />
         </nav>
       </aside>
       {/* --- AREA KONTEN UTAMA --- */}

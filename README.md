@@ -1,53 +1,122 @@
-# Web Based Ticket Management System
+# 🎫 TBMS IPLT — Ticket & Bug Management System
 
-# Overview
-This project is a web-based ticket management system designed to streamline the process of tracking and managing support
-tickets. It provides an intuitive interface for users to create, view, update, and close tickets, as well as for administrators to manage user roles and permissions.
+> A full-stack helpdesk ticket management system built for internal IT support operations at IPLT. Designed to streamline issue reporting, tracking, and resolution across departments and locations.
 
-# Features
-- User authentication and authorization
-- Ticket creation, viewing, updating, and closing
-- Role-based access control (Admin, Support Agent, User)
-- Search and filter tickets by status, date, and assignee
-- Attachment support for tickets
+---
 
-# Technologies Used
-- Frontend: HTML, CSS, JavaScript, React, Vite, Tailwind CSS, React Router, Lucide Icons, React Hook Form, React Query, React Toastify, Axios
-- Backend: Node.js, Express.js, MongoDB, Mongoose
-- Authentication: JWT (JSON Web Tokens), bcrypt
+## 🚀 Tech Stack
 
-# Installation
-## Prerequisites
-- Node.js and npm installed
-- MongoDB database (local or cloud-based)
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React.js, React Router, Tailwind CSS, Chart.js |
+| Backend | Node.js, Express.js |
+| Database | MongoDB (Mongoose ODM) |
+| Auth | Session-based with role management |
 
-## Steps
+---
 
-1. Clone the repository:
-   ```bash
-   git clone
-   
-2. Install dependencies:
-   ```bash
-   npm install
+## ✨ Features
 
-3. Set up environment variables:
-    Create a `.env` file in the root directory and add the following:
-    ```
-    PORT=5000
-    MONGODB_URI=your_mongodb_connection_string
-    JWT_SECRET=your_jwt_secret
-    ```
-4. Run the server:
-    ```bash
-    npm run start
+- 📊 **Real-time Dashboard** — stat cards + charts for ticket overview (30-day window)
+- 🎫 **Ticket Management** — create, update, and track tickets with status flow: `Baru → Buka → Tutup / Escalated / Batal`
+- 👥 **User Management** — register and manage users with role-based access
+- 📈 **Analytics Charts**
+  - Ticket distribution by status (Doughnut)
+  - Weekly comparison: created vs resolved vs escalated (Grouped Bar)
+  - Average ticket resolution time in hours (Line)
+- 🔐 **Role-based Access** — Super Admin, Admin, and User roles
+- 🏢 **Multi-location & Multi-department** support
 
-5. Start the frontend:
-    ```bash
-    npm run dev
+---
 
-# Usage
-- Access the application at `http://localhost:YOUR_PORT_NUMBER` in your web browser.
-- Register a new account or log in with existing credentials.
-- Create, view, update, and manage tickets through the user interface.
+## 📁 Project Structure
 
+```
+├── client/                  # React frontend
+│   ├── src/
+│   │   ├── components/      # Reusable UI components
+│   │   ├── contexts/        # UserContext (auth state)
+│   │   ├── controllers/     # API call functions
+│   │   └── pages/           # Route-level pages
+│
+├── server/                  # Express backend
+│   ├── controllers/         # Business logic
+│   ├── models/              # Mongoose schemas
+│   │   ├── UserModel.js
+│   │   └── ticketModel.js
+│   ├── routes/              # Express routers
+│   └── server.js            # Entry point
+```
+
+---
+
+## ⚙️ Getting Started
+
+### Prerequisites
+- Node.js v18+
+- MongoDB (local or Atlas)
+
+### Installation
+
+```bash
+# Clone the repo
+git clone https://github.com/your-username/tbms-iplt.git
+cd tbms-iplt
+
+# Install server dependencies
+cd server
+npm install
+
+# Install client dependencies
+cd ../client
+npm install
+```
+
+### Environment Variables
+
+Create a `.env` file in `/server`:
+
+```env
+PORT=5000
+MONGO_URI=mongodb://localhost:27017/
+```
+
+### Run
+
+```bash
+# Start backend
+cd server
+npm start
+
+# Start frontend (separate terminal)
+cd client
+npm run dev
+```
+
+---
+
+## 📊 Dashboard Preview
+
+The main dashboard provides a real-time overview including:
+- Total active, resolved, escalated, and cancelled tickets
+- Weekly ticket trend comparison
+- Average resolution time per week
+- Status distribution across all tickets
+
+---
+
+## 🗂️ Ticket Status Flow
+
+```
+Baru (New)
+  ├── Buka (Open / In Progress)
+  │     ├── Tutup (Closed ✅)
+  │     └── Escalated (Escalated ⚠️)
+  └── Batal (Cancelled ❌)
+```
+
+---
+
+## 📄 License
+
+This project is for internal use at IPLT. All rights reserved.

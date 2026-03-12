@@ -1,20 +1,23 @@
 import React, { useContext, useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { UserContext } from "@/contexts/UserContext";
 import {
   Users,
   CheckSquare,
-  BarChart2,
   AlertTriangle,
   Menu,
   X,
   ClipboardPlus,
   BookCheck,
   UsersRound,
-  TrendingUp,
-  Activity,
+  Clock,
+  TicketIcon,
+  ShieldAlert,
+  XCircle,
+  BarChart2,
+  Timer,
 } from "lucide-react";
-import { Bar, Line, Doughnut } from "react-chartjs-2";
+import { Bar, Doughnut, Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -39,7 +42,7 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
-  Filler,
+  Filler
 );
 
 // ─── Nav Item ─────────────────────────────────────────────────────────────────
@@ -47,370 +50,396 @@ ChartJS.register(
 const NavItem = ({ to, icon, label, isOpen }) => (
   <Link
     to={to}
-    className="flex items-center p-3 text-gray-500 hover:bg-blue-50 hover:text-blue-600 rounded-xl transition-all group"
+    className="flex items-center p-3 text-gray-500 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-all group"
   >
-    <div className="flex-shrink-0 group-hover:scale-110 transition-transform">
-      {icon}
-    </div>
-    {isOpen && (
-      <span className="ml-4 font-medium truncate text-sm">{label}</span>
-    )}
+    <div className="flex-shrink-0 group-hover:scale-110 transition-transform">{icon}</div>
+    {isOpen && <span className="ml-3 font-medium text-sm truncate">{label}</span>}
   </Link>
 );
 
 // ─── Stat Card ────────────────────────────────────────────────────────────────
+// onClick prop opsional — kalau diisi, card jadi clickable dengan hover effect
 
-const StatCard = ({ icon, iconBg, iconColor, label, value }) => (
-  <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-    <div className={`${iconBg} p-3 rounded-xl ${iconColor}`}>{icon}</div>
+const StatCard = ({ icon, bg, color, label, value, sub, onClick }) => (
+  <div
+    onClick={onClick}
+    className={`bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4 transition-all
+      ${onClick ? "cursor-pointer hover:shadow-md hover:border-indigo-200 hover:-translate-y-0.5" : ""}`}
+  >
+    <div className={`${bg} ${color} p-3 rounded-xl shrink-0`}>{icon}</div>
     <div>
-      <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide">
-        {label}
-      </p>
-      <p className="text-2xl font-bold text-gray-800 leading-tight">{value}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{label}</p>
+      <p className="text-2xl font-bold text-gray-800 leading-none mt-0.5">{value ?? "—"}</p>
+      {sub && <p className="text-xs text-gray-400 mt-1">{sub}</p>}
     </div>
+    {/* Indikator panah kecil kalau card clickable */}
+    {onClick && (
+      <div className="ml-auto text-indigo-300">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </div>
+    )}
   </div>
 );
 
 // ─── Chart Card ───────────────────────────────────────────────────────────────
 
-const ChartCard = ({ title, subtitle, children }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-    <div className="mb-4">
-      <h3 className="text-base font-semibold text-gray-800">{title}</h3>
-      {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
-    </div>
+const ChartCard = ({ title, subtitle, children, className = "" }) => (
+  <div className={`bg-white rounded-2xl border border-gray-100 shadow-sm p-6 ${className}`}>
+    <p className="text-sm font-semibold text-gray-800">{title}</p>
+    <p className="text-xs text-gray-400 mt-0.5 mb-4">{subtitle}</p>
     {children}
   </div>
 );
 
-// ─── Main Dashboard ───────────────────────────────────────────────────────────
+const Spinner = () => (
+  <div className="flex items-center justify-center h-64 w-full">
+    <div className="w-9 h-9 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin" />
+  </div>
+);
+
+const EmptyChart = () => (
+  <div className="h-full flex flex-col items-center justify-center gap-2">
+    <BarChart2 size={32} className="text-gray-200" />
+    <span className="text-xs text-gray-300">Belum ada data</span>
+  </div>
+);
+
+// ─── Shared chart styles ──────────────────────────────────────────────────────
+
+const tooltipStyle = {
+  backgroundColor: "rgba(15,23,42,0.88)",
+  padding: 10,
+  cornerRadius: 8,
+  titleFont: { size: 11 },
+  bodyFont: { size: 13, weight: "bold" },
+};
+
+const baseScales = {
+  x: {
+    grid: { display: false },
+    ticks: { font: { size: 11 }, color: "#94a3b8" },
+  },
+  y: {
+    grid: { color: "rgba(148,163,184,0.1)" },
+    ticks: { font: { size: 11 }, color: "#94a3b8", precision: 0 },
+    beginAtZero: true,
+  },
+};
+
+// ─── Dashboard ────────────────────────────────────────────────────────────────
 
 const Dashboard = () => {
   const { user } = useContext(UserContext);
+  const navigate  = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
-  const [stats, setStats] = useState(null);
+  const [stats, setStats]     = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError]     = useState(null);
 
   useEffect(() => {
-    const fetchStats = async () => {
+    (async () => {
       try {
         const res = await fetch("/api/dashboard/stats");
+        if (!res.ok) throw new Error(`Server error: ${res.status}`);
         const data = await res.json();
         setStats(data);
-      } catch (err) {
-        console.error("Error fetching dashboard stats:", err);
+      } catch (e) {
+        setError(e.message);
       } finally {
         setLoading(false);
       }
-    };
-    fetchStats();
+    })();
   }, []);
 
-  // ── Chart Configs ──────────────────────────────────────────────────────────
+  // ── Chart data ───────────────────────────────────────────────────────────
 
-  const monthLabels = stats?.usersPerMonth?.map((m) => m.label) ?? [];
+  const weekLabels = stats?.weeklyComparison?.map((w) => w.label) ?? [];
 
-  const usersPerMonthChart = {
-    labels: monthLabels,
+  // Chart 1 — Doughnut
+  const statusMap = stats?.ticketsByStatus ?? {};
+  const doughnutData = {
+    labels: ["Baru", "Buka", "Tutup", "Escalated", "Batal"],
     datasets: [
       {
-        label: "New Users",
-        data: stats?.usersPerMonth?.map((m) => m.count) ?? [],
-        backgroundColor: "rgba(59, 130, 246, 0.15)",
-        borderColor: "rgba(59, 130, 246, 1)",
+        data: [
+          statusMap["Baru"]      ?? 0,
+          statusMap["Buka"]      ?? 0,
+          statusMap["Tutup"]     ?? 0,
+          statusMap["Escalated"] ?? 0,
+          statusMap["Batal"]     ?? 0,
+        ],
+        backgroundColor: [
+          "rgba(28, 32, 221, 0.85)",
+          "rgba(251,191,36,0.85)",
+          "rgba(52,211,153,0.85)",
+          "rgba(239,68,68,0.85)",
+          "rgba(148,163,184,0.85)",
+        ],
+        borderColor: [
+          "rgba(28, 32, 221, 0.85)",
+          "rgba(245,158,11,1)",
+          "rgba(16,185,129,1)",
+          "rgba(220,38,38,1)",
+          "rgba(100,116,139,1)",
+        ],
         borderWidth: 2,
-        pointBackgroundColor: "rgba(59, 130, 246, 1)",
-        pointRadius: 4,
+        hoverOffset: 8,
+      },
+    ],
+  };
+
+  const doughnutOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: "68%",
+    plugins: {
+      legend: {
+        position: "bottom",
+        labels: {
+          font: { size: 12 },
+          padding: 14,
+          usePointStyle: true,
+          pointStyle: "circle",
+          boxWidth: 10,
+          boxHeight: 10,
+        },
+      },
+      tooltip: tooltipStyle,
+    },
+  };
+
+  // Chart 2 — Grouped Bar: Dibuat vs Selesai vs Escalated
+  const comparisonData = {
+    labels: weekLabels,
+    datasets: [
+      {
+        label: "Tiket Dibuat",
+        data: stats?.weeklyComparison?.map((w) => w.created) ?? [],
+        backgroundColor: "rgba(99,102,241,0.85)",
+        borderRadius: 6,
+        borderSkipped: false,
+      },
+      {
+        label: "Tiket Selesai",
+        data: stats?.weeklyComparison?.map((w) => w.resolved) ?? [],
+        backgroundColor: "rgba(16,185,129,0.85)",
+        borderRadius: 6,
+        borderSkipped: false,
+      },
+      {
+        label: "Escalated",
+        data: stats?.weeklyComparison?.map((w) => w.escalatedWeek) ?? [],
+        backgroundColor: "rgba(239,68,68,0.85)",
+        borderRadius: 6,
+        borderSkipped: false,
+      },
+    ],
+  };
+
+  const comparisonOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: true,
+        position: "bottom",
+        labels: {
+          font: { size: 12 },
+          usePointStyle: true,
+          pointStyle: "circle",
+          boxWidth: 10,
+          boxHeight: 10,
+          padding: 16,
+        },
+      },
+      tooltip: tooltipStyle,
+    },
+    scales: baseScales,
+  };
+
+  // Chart 3 — Line: Rata-rata waktu penyelesaian (jam)
+  const avgResolutionData = {
+    labels: weekLabels,
+    datasets: [
+      {
+        label: "Rata-rata (jam)",
+        data: stats?.avgResolutionTime?.map((w) => w.avgHours) ?? [],
+        backgroundColor: "rgba(99,102,241,0.10)",
+        borderColor: "rgba(99,102,241,1)",
+        borderWidth: 2.5,
+        pointBackgroundColor: "rgba(99,102,241,1)",
+        pointRadius: 5,
+        pointHoverRadius: 7,
         fill: true,
         tension: 0.4,
       },
     ],
   };
 
-  const ticketsPerMonthChart = {
-    labels: monthLabels,
-    datasets: [
-      {
-        label: "Tickets Created",
-        data: stats?.ticketsPerMonth?.map((m) => m.count) ?? [],
-        backgroundColor: [
-          "rgba(99, 102, 241, 0.8)",
-          "rgba(139, 92, 246, 0.8)",
-          "rgba(168, 85, 247, 0.8)",
-          "rgba(192, 132, 252, 0.8)",
-          "rgba(216, 180, 254, 0.8)",
-          "rgba(233, 213, 255, 0.8)",
-        ],
-        borderRadius: 8,
-        borderSkipped: false,
-      },
-    ],
-  };
-
-  const statusColors = {
-    Baru: { bg: "rgba(149, 19, 236, 0.85)", border: "rgb(0, 0, 0)" },
-    Buka: { bg: "rgba(36, 86, 251, 0.85)", border: "rgb(0, 0, 0)" },
-    Tutup: { bg: "rgba(12, 230, 12, 0.85)", border: "rgb(0, 0, 0)" },
-    Escalated: { bg: "rgba(235, 201, 9, 0.85)", border: "rgb(0, 0, 0)" },
-    Batal: { bg: "rgba(239, 68, 68, 0.85)", border: "rgb(0, 0, 0)" },
-  };
-
-  const statusKeys = Object.keys(stats?.ticketsByStatus ?? {});
-  const ticketsByStatusChart = {
-    labels: statusKeys.map((s) => s.charAt(0).toUpperCase() + s.slice(1)),
-    datasets: [
-      {
-        data: statusKeys.map((s) => stats.ticketsByStatus[s]),
-        backgroundColor: statusKeys.map(
-          (s) => statusColors[s]?.bg ?? "rgba(13, 114, 236, 0.85)",
-        ),
-        borderColor: statusKeys.map(
-          (s) => statusColors[s]?.border ?? "rgb(0, 0, 0)",
-        ),
-        borderWidth: 2,
-        hoverOffset: 6,
-      },
-    ],
-  };
-
-  const priorityColors = {
-    low: "rgba(52, 211, 153, 0.8)",
-    medium: "rgba(59, 130, 246, 0.8)",
-    high: "rgba(251, 191, 36, 0.8)",
-    critical: "rgba(239, 68, 68, 0.8)",
-  };
-
-  const priorityKeys = Object.keys(stats?.ticketsByPriority ?? {});
-  const ticketsByPriorityChart = {
-    labels: priorityKeys.map((p) => p.charAt(0).toUpperCase() + p.slice(1)),
-    datasets: [
-      {
-        label: "Tickets",
-        data: priorityKeys.map((p) => stats.ticketsByPriority[p]),
-        backgroundColor: priorityKeys.map(
-          (p) => priorityColors[p] ?? "rgba(148,163,184,0.8)",
-        ),
-        borderRadius: 8,
-        borderSkipped: false,
-      },
-    ],
-  };
-
-  const baseChartOptions = {
+  const avgResolutionOpts = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: "rgba(15,23,42,0.9)",
-        padding: 10,
-        cornerRadius: 8,
-        titleFont: { size: 12 },
-        bodyFont: { size: 13, weight: "bold" },
+        ...tooltipStyle,
+        callbacks: { label: (ctx) => ` ${ctx.parsed.y} jam` },
       },
     },
     scales: {
-      x: {
-        grid: { display: false },
-        ticks: { font: { size: 11 }, color: "#94a3b8" },
-      },
+      ...baseScales,
       y: {
-        grid: { color: "rgba(148,163,184,0.1)" },
-        ticks: { font: { size: 11 }, color: "#94a3b8" },
-        beginAtZero: true,
+        ...baseScales.y,
+        ticks: { ...baseScales.y.ticks, callback: (val) => `${val}j` },
       },
     },
   };
 
-  const doughnutOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    cutout: "70%",
-    plugins: {
-      legend: {
-        position: "bottom",
-        labels: { font: { size: 12 }, padding: 16, usePointStyle: true },
-      },
-      tooltip: {
-        backgroundColor: "rgba(15,23,42,0.9)",
-        padding: 10,
-        cornerRadius: 8,
-      },
-    },
-  };
+  const hasDoughnutData = Object.values(statusMap).some((v) => v > 0);
 
-  // ── Render ─────────────────────────────────────────────────────────────────
+  // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex min-h-screen bg-gray-50 font-sans overflow-hidden">
-      {/* SIDEBAR */}
+    <div className="flex min-h-screen bg-slate-50 font-sans overflow-hidden">
+
+      {/* ── Sidebar ─────────────────────────────────────────────────────────── */}
       <aside
-        className={`bg-white shadow-xl transition-all duration-300 ease-in-out flex flex-col z-50 shrink-0
+        className={`bg-white shadow-xl flex flex-col z-50 shrink-0 transition-all duration-300
           ${navOpen ? "w-56" : "w-[68px]"}`}
       >
-        <div className="p-4 flex items-center justify-between border-b border-gray-100">
+        <div className="p-4 border-b border-gray-100">
           <button
-            onClick={() => setNavOpen(!navOpen)}
-            className="p-2 hover:bg-gray-100 rounded-lg text-gray-500"
+            onClick={() => setNavOpen((v) => !v)}
+            className="p-2 hover:bg-gray-100 rounded-lg text-gray-400"
           >
             {navOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
 
-        <nav className="flex-1 px-2 py-4 space-y-1 overflow-y-auto">
-          <NavItem
-            to="/register"
-            icon={<Users size={20} />}
-            label="Register User"
-            isOpen={navOpen}
-          />
-          <NavItem
-            to="/edit-user"
-            icon={<CheckSquare size={20} />}
-            label="Edit User"
-            isOpen={navOpen}
-          />
-          <NavItem
-            to="/ticket/sa/create-ticket"
-            icon={<ClipboardPlus size={20} />}
-            label="Create Ticket"
-            isOpen={navOpen}
-          />
-          <NavItem
-            to="/ticket"
-            icon={<BookCheck size={20} />}
-            label="Ticket List"
-            isOpen={navOpen}
-          />
-          <NavItem
-            to="/GateSA"
-            icon={<UsersRound size={20} />}
-            label="Login As"
-            isOpen={navOpen}
-          />
+        <nav className="flex-1 px-2 py-4 space-y-1">
+          <NavItem to="/register"                icon={<Users size={20} />}         label="Register User" isOpen={navOpen} />
+          <NavItem to="/edit-user"               icon={<CheckSquare size={20} />}   label="Edit User"     isOpen={navOpen} />
+          <NavItem to="/ticket/sa/create-ticket" icon={<ClipboardPlus size={20} />} label="Create Ticket" isOpen={navOpen} />
+          <NavItem to="/ticket"                  icon={<BookCheck size={20} />}     label="Ticket List"   isOpen={navOpen} />
+          <NavItem to="/GateSA"                  icon={<UsersRound size={20} />}    label="Login As"      isOpen={navOpen} />
         </nav>
       </aside>
 
-      {/* MAIN CONTENT */}
+      {/* ── Main ─────────────────────────────────────────────────────────────── */}
       <main className="flex-1 overflow-y-auto p-6 md:p-8">
-        {/* Header */}
-        <header className="mb-6">
+
+        <header className="mb-7">
           <h1 className="text-2xl font-bold text-gray-800">Main Dashboard</h1>
-          <p className="text-sm text-gray-400 mt-1">Overview · Last 6 months</p>
+          <p className="text-sm text-gray-400 mt-1">Ringkasan tiket · 30 hari terakhir</p>
         </header>
 
         {loading ? (
-          <div className="flex items-center justify-center h-64">
-            <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          <Spinner />
+        ) : error ? (
+          <div className="text-red-500 text-sm bg-red-50 border border-red-100 rounded-xl px-4 py-3">
+            ⚠️ {error}
           </div>
         ) : (
           <>
-            {/* ── Stat Cards ── */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {/* ── Stat Cards row 1 ─────────────────────────────────────────── */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+
+              {/* ↓ Card ini clickable → navigate ke /ticket */}
               <StatCard
-                icon={<Users size={22} />}
-                iconBg="bg-blue-50"
-                iconColor="text-blue-500"
-                label="Total Users"
-                value={stats?.totalUsers?.toLocaleString() ?? "—"}
+                icon={<TicketIcon size={20} />}
+                bg="bg-indigo-50" color="text-indigo-500"
+                label="Tiket Baru (30 hari)"
+                value={stats?.newTicketsLast30}
+                sub={`${stats?.totalTickets ?? 0} total keseluruhan`}
+                onClick={() => navigate("/ticket")}
               />
               <StatCard
-                icon={<CheckSquare size={22} />}
-                iconBg="bg-emerald-50"
-                iconColor="text-emerald-500"
-                label="Tickets Solved"
-                value={stats?.solvedTickets?.toLocaleString() ?? "—"}
+                icon={<AlertTriangle size={20} />}
+                bg="bg-amber-50" color="text-amber-500"
+                label="Tiket Buka"
+                value={stats?.buka}
               />
               <StatCard
-                icon={<AlertTriangle size={22} />}
-                iconBg="bg-amber-50"
-                iconColor="text-amber-500"
-                label="Open Tickets"
-                value={stats?.openTickets?.toLocaleString() ?? "—"}
+                icon={<ShieldAlert size={20} />}
+                bg="bg-red-50" color="text-red-500"
+                label="Escalated"
+                value={stats?.escalated}
               />
               <StatCard
-                icon={<Activity size={22} />}
-                iconBg="bg-violet-50"
-                iconColor="text-violet-500"
-                label="Total Tickets"
-                value={stats?.totalTickets?.toLocaleString() ?? "—"}
+                icon={<CheckSquare size={20} />}
+                bg="bg-emerald-50" color="text-emerald-500"
+                label="Tiket Tutup"
+                value={stats?.tutup}
               />
             </div>
 
-            {/* ── Charts Row 1: Line + Bar ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+            {/* ── Stat Cards row 2 ─────────────────────────────────────────── */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <StatCard
+                icon={<Clock size={20} />}
+                bg="bg-violet-50" color="text-violet-500"
+                label="Menunggu (Baru)"
+                value={stats?.baru}
+              />
+              <StatCard
+                icon={<XCircle size={20} />}
+                bg="bg-slate-100" color="text-slate-500"
+                label="Dibatalkan"
+                value={stats?.batal}
+              />
+              <StatCard
+                icon={<Users size={20} />}
+                bg="bg-blue-50" color="text-blue-500"
+                label="Total User"
+                value={stats?.totalUsers}
+              />
+            </div>
+
+            {/* ── Charts row 1: Doughnut + Grouped Bar ─────────────────────── */}
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4">
               <ChartCard
-                title="New Users per Month"
-                subtitle="Registrations over the last 6 months"
+                title="Tiket per Status"
+                subtitle="Distribusi semua tiket saat ini"
+                className="lg:col-span-2"
               >
-                <div className="h-56">
-                  <Line data={usersPerMonthChart} options={baseChartOptions} />
+                <div className="h-72">
+                  {hasDoughnutData
+                    ? <Doughnut data={doughnutData} options={doughnutOpts} />
+                    : <EmptyChart />
+                  }
                 </div>
               </ChartCard>
 
               <ChartCard
-                title="Tickets Created per Month"
-                subtitle="Volume trend over the last 6 months"
+                title="Perbandingan Tiket Masuk, Selesai & Escalated"
+                subtitle="Perbandingan dalam 4 minggu terakhir"
+                className="lg:col-span-3"
               >
-                <div className="h-56">
-                  <Bar data={ticketsPerMonthChart} options={baseChartOptions} />
+                <div className="h-80">
+                  <Bar data={comparisonData} options={comparisonOpts} />
                 </div>
               </ChartCard>
             </div>
 
-            {/* ── Charts Row 2: Doughnut + Bar ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <ChartCard
-                title="Tickets by Status"
-                subtitle="Distribution of ticket statuses"
-              >
-                <div className="h-64">
-                  {statusKeys.length > 0 ? (
-                    <Doughnut
-                      data={ticketsByStatusChart}
-                      options={doughnutOptions}
-                    />
-                  ) : (
-                    <EmptyState />
-                  )}
-                </div>
-              </ChartCard>
-
-              <ChartCard
-                title="Tickets by Priority"
-                subtitle="Breakdown by priority level"
-              >
-                <div className="h-64">
-                  {priorityKeys.length > 0 ? (
-                    <Bar
-                      data={ticketsByPriorityChart}
-                      options={{
-                        ...baseChartOptions,
-                        plugins: {
-                          ...baseChartOptions.plugins,
-                          legend: { display: false },
-                        },
-                      }}
-                    />
-                  ) : (
-                    <EmptyState />
-                  )}
-                </div>
-              </ChartCard>
-            </div>
+            {/* ── Chart row 2: Line rata-rata waktu penyelesaian ───────────── */}
+            <ChartCard
+              title="Rata-rata Waktu Penyelesaian Tiket"
+              subtitle="Dalam jam · dihitung dari tiket dengan status Tutup per minggu"
+            >
+              <div className="h-56">
+                {stats?.avgResolutionTime?.some((w) => w.avgHours > 0)
+                  ? <Line data={avgResolutionData} options={avgResolutionOpts} />
+                  : <EmptyChart />
+                }
+              </div>
+            </ChartCard>
           </>
         )}
       </main>
     </div>
   );
 };
-
-const EmptyState = () => (
-  <div className="h-full flex flex-col items-center justify-center text-gray-300">
-    <BarChart2 size={36} />
-    <p className="text-sm mt-2">No data available</p>
-  </div>
-);
 
 export default Dashboard;
