@@ -179,21 +179,49 @@ const EmployeeDashboard = () => {
             <hr className="border-slate-100" />
 
             {/* Deskripsi Keluhan */}
-            <div className="space-y-3">
-              <h3 className="text-lg font-bold text-slate-800">
-                {ticket.reportType} {ticket.ticketTitle}
-              </h3>
-              <div className="bg-slate-50 p-5 rounded-xl border border-slate-100">
-                <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">
-                  {ticket.ticketDescription}
-                </p>
+            <div className="space-y-4">
+              {/* Kategori & Judul — dipisah */}
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-bold uppercase tracking-widest text-indigo-500 bg-indigo-50 px-3 py-1 rounded-full">
+                    {ticket.reportType}
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                    Keluhan
+                  </p>
+                  <h3 className="text-lg font-bold text-slate-800 leading-snug">
+                    {ticket.ticketTitle}
+                  </h3>
+                </div>
               </div>
-              <h5 className="text-lg text-slate-800">Komentar </h5>
 
-              <div className="bg-slate-50 p-5 rounded-xl border border-slate-100">
-                <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">
-                  {ticket.comments}
+              {/* Divider */}
+              <hr className="border-slate-100" />
+
+              {/* Deskripsi */}
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                  Detail Keluhan
                 </p>
+                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                  <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">
+                    {ticket.ticketDescription}
+                  </p>
+                </div>
+              </div>
+
+              {/* Komentar */}
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                  Komentar
+                </p>
+                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                  <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">
+                    {ticket.comments || "—"}
+                  </p>
+                </div>
               </div>
             </div>
 

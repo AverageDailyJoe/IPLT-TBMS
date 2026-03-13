@@ -13,6 +13,11 @@ import { anggotaRoutes } from "./routes/anggotaRoutes.js";
 import { ticketRoutes } from "./routes/ticketRoutes.js";
 import { dashboardRoutes } from "./routes/dashboardRoutes.js";
 import listEndpoints from "express-list-endpoints";
+import { fileURLToPath } from "url";
+import path from "path";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 
@@ -35,13 +40,19 @@ app.use((req, res, next) => {
   next();
 });
 /* Routes */
+app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/report", reportRoutes);
 app.use("/api/hasil", hasilRoutes);
 app.use("/api/anggota", anggotaRoutes);
 app.use("/api/tickets", ticketRoutes);
-app.use("/api/dashboard", dashboardRoutes);
 
+app.use(express.static(path.join(__dirname, "../frontend/dist")));
+app.use((req, res, next) => {
+  // Jangan tangkap request API
+  if (req.originalUrl.startsWith("/api")) return next();
+  res.sendFile(path.join(__dirname, "../frontend/dist/index.html"));
+});
 /* MongoDB */
 mongoose
   .connect(process.env.MONGO_URI)
