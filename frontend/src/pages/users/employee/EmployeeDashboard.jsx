@@ -183,9 +183,14 @@ const EmployeeDashboard = () => {
               {/* Kategori & Judul — dipisah */}
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-bold uppercase tracking-widest text-indigo-500 bg-indigo-50 px-3 py-1 rounded-full">
-                    {ticket.reportType}
-                  </span>
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                      Tipe Keluhan
+                    </p>
+                    <span className="text-xs font-bold uppercase tracking-widest text-indigo-500 bg-indigo-50 px-3 py-1 rounded-full">
+                      {ticket.reportType}
+                    </span>
+                  </div>
                 </div>
                 <div className="space-y-1">
                   <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
