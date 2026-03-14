@@ -1,5 +1,6 @@
 // components/TicketList.jsx
 import { useState, useEffect, useContext } from "react";
+import ReactDOM from "react-dom";
 import { Link } from "react-router-dom";
 import {
   getAllTickets,
@@ -18,7 +19,7 @@ import {
   Users,
   CheckSquare,
   ClipboardPlus,
-  UsersRound
+  UsersRound,
 } from "lucide-react";
 
 const TicketList = () => {
@@ -66,10 +67,20 @@ const TicketList = () => {
 
   // Di dalam komponen TicketList
   const [openDropdownId, setOpenDropdownId] = useState(null);
+  const [dropdownPos, setDropdownPos] = useState({ top: 0, right: 0 });
 
   // Fungsi untuk toggle dropdown
-  const toggleDropdown = (id) => {
-    setOpenDropdownId(openDropdownId === id ? null : id);
+  const toggleDropdown = (id, e) => {
+    if (openDropdownId === id) {
+      setOpenDropdownId(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    setDropdownPos({
+      top: rect.bottom + 4, // ← hapus + window.scrollY
+      right: window.innerWidth - rect.right,
+    });
+    setOpenDropdownId(id);
   };
 
   // Update juga fungsi updateStatus agar menutup dropdown setelah klik
@@ -137,11 +148,11 @@ const TicketList = () => {
                   {ticket.phone || "-"}
                 </p>
               </div>
-               <div className="space-y-1">
+              <div className="space-y-1">
                 <p className="text-xs font-semibold text-slate-400 uppercase">
                   Update Terakhir
                 </p>
-               <p className="font-medium text-slate-700">
+                <p className="font-medium text-slate-700">
                   {new Date(ticket.updatedAt)
                     .toLocaleString("id-ID", {
                       day: "2-digit",
@@ -167,14 +178,54 @@ const TicketList = () => {
             <hr className="border-slate-100" />
 
             {/* Deskripsi Keluhan */}
-            <div className="space-y-3">
-              <h3 className="text-lg font-bold text-slate-800">
-                {ticket.ticketTitle}
-              </h3>
-              <div className="bg-slate-50 p-5 rounded-xl border border-slate-100">
-                <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">
-                  {ticket.ticketDescription}
+            <div className="space-y-4">
+              {/* Kategori & Judul — dipisah */}
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                      Tipe Keluhan
+                    </p>
+                    <span className="text-xs font-bold uppercase tracking-widest text-indigo-500 bg-indigo-50 px-3 py-1 rounded-full">
+                      {ticket.reportType}
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                    Keluhan
+                  </p>
+                  <h3 className="text-lg font-bold text-slate-800 leading-snug">
+                    {ticket.ticketTitle}
+                  </h3>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <hr className="border-slate-100" />
+
+              {/* Deskripsi */}
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                  Detail Keluhan
                 </p>
+                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                  <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">
+                    {ticket.ticketDescription}
+                  </p>
+                </div>
+              </div>
+
+              {/* Komentar */}
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                  Komentar
+                </p>
+                <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                  <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">
+                    {ticket.comments || "—"}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -194,7 +245,7 @@ const TicketList = () => {
                     </span>
                   </div>
                   <a
-                    href={`http://localhost:4000/${ticket.attachment}`}
+                    href={`http://172.26.16.1:4000/${ticket.attachment}`}
                     target="_blank"
                     rel="noreferrer"
                     className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-all shadow-sm"
@@ -348,7 +399,7 @@ const TicketList = () => {
                         <option key={s} value={s}>
                           {s}
                         </option>
-                      )
+                      ),
                     )}
                   </select>
                 </div>
@@ -450,7 +501,7 @@ const TicketList = () => {
                             {/* Tombol Aksi Cepat */}
                             <div className="relative">
                               <button
-                                onClick={() => toggleDropdown(t._id)}
+                                onClick={(e) => toggleDropdown(t._id, e)} // ← tambah e
                                 className={`p-2 rounded-lg border transition-all duration-150 ${
                                   openDropdownId === t._id
                                     ? "bg-blue-50 border-blue-200 text-blue-600"
@@ -465,48 +516,61 @@ const TicketList = () => {
                                   <div
                                     className="fixed inset-0 z-40"
                                     onClick={() => setOpenDropdownId(null)}
-                                  ></div>
-                                  <div className="absolute right-0 top-full bg-white shadow-xl border border-slate-200 rounded-xl z-50 w-48 overflow-hidden mt-1 animate-in fade-in zoom-in duration-100">
-                                    <div className="py-1">
-                                      <button
-                                        onClick={() =>
-                                          handleUpdateStatus(t._id, "Buka")
-                                        }
-                                        className="w-full text-left px-4 py-2.5 text-sm hover:bg-purple-50 text-purple-700 transition-colors flex items-center gap-2"
-                                      >
-                                        <div className="w-2 h-2 rounded-full bg-purple-500"></div>
-                                        Buka Tiket
-                                      </button>
-                                      <button
-                                        onClick={() =>
-                                          handleUpdateStatus(t._id, "Escalated")
-                                        }
-                                        className="w-full text-left px-4 py-2.5 text-sm hover:bg-amber-50 text-amber-700 transition-colors flex items-center gap-2"
-                                      >
-                                        <div className="w-2 h-2 rounded-full bg-amber-500"></div>
-                                        Escalated
-                                      </button>
-                                      <button
-                                        onClick={() =>
-                                          handleUpdateStatus(t._id, "Tutup")
-                                        }
-                                        className="w-full text-left px-4 py-2.5 text-sm hover:bg-emerald-50 text-emerald-700 transition-colors flex items-center gap-2"
-                                      >
-                                        <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-                                        Tutup Tiket
-                                      </button>
-                                      <div className="border-t border-slate-100 my-1"></div>
-                                      <button
-                                        onClick={() =>
-                                          handleUpdateStatus(t._id, "Batal")
-                                        }
-                                        className="w-full text-left px-4 py-2.5 text-sm hover:bg-red-50 text-red-700 transition-colors flex items-center gap-2"
-                                      >
-                                        <div className="w-2 h-2 rounded-full bg-red-500"></div>
-                                        Batalkan
-                                      </button>
-                                    </div>
-                                  </div>
+                                  />
+                                  {/* Pakai createPortal agar keluar dari overflow context */}
+                                  {ReactDOM.createPortal(
+                                    <div
+                                      className="fixed bg-white shadow-xl border border-slate-200 rounded-xl z-50 w-48 overflow-hidden animate-in fade-in zoom-in duration-100"
+                                      style={{
+                                        top: dropdownPos.top,
+                                        right: dropdownPos.right,
+                                      }}
+                                    >
+                                      <div className="py-1">
+                                        <button
+                                          onClick={() =>
+                                            handleUpdateStatus(t._id, "Buka")
+                                          }
+                                          className="w-full text-left px-4 py-2.5 text-sm hover:bg-purple-50 text-purple-700 transition-colors flex items-center gap-2"
+                                        >
+                                          <div className="w-2 h-2 rounded-full bg-purple-500" />
+                                          Buka Tiket
+                                        </button>
+                                        <button
+                                          onClick={() =>
+                                            handleUpdateStatus(
+                                              t._id,
+                                              "Escalated",
+                                            )
+                                          }
+                                          className="w-full text-left px-4 py-2.5 text-sm hover:bg-amber-50 text-amber-700 transition-colors flex items-center gap-2"
+                                        >
+                                          <div className="w-2 h-2 rounded-full bg-amber-500" />
+                                          Escalated
+                                        </button>
+                                        <button
+                                          onClick={() =>
+                                            handleUpdateStatus(t._id, "Tutup")
+                                          }
+                                          className="w-full text-left px-4 py-2.5 text-sm hover:bg-emerald-50 text-emerald-700 transition-colors flex items-center gap-2"
+                                        >
+                                          <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                                          Tutup Tiket
+                                        </button>
+                                        <div className="border-t border-slate-100 my-1" />
+                                        <button
+                                          onClick={() =>
+                                            handleUpdateStatus(t._id, "Batal")
+                                          }
+                                          className="w-full text-left px-4 py-2.5 text-sm hover:bg-red-50 text-red-700 transition-colors flex items-center gap-2"
+                                        >
+                                          <div className="w-2 h-2 rounded-full bg-red-500" />
+                                          Batalkan
+                                        </button>
+                                      </div>
+                                    </div>,
+                                    document.body, // ← render langsung ke body, keluar dari overflow context
+                                  )}
                                 </>
                               )}
                             </div>
