@@ -2,10 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
-// https://vitejs.dev/config/
-export default defineConfig({
-    build: {
-    sourcemap: false, // ← tambahkan ini
+export default defineConfig(({ mode }) => ({
+  build: {
+    sourcemap: false,
   },
   plugins: [react()],
   test: {
@@ -20,13 +19,17 @@ export default defineConfig({
   },
   server: {
     port: 6481,
-    host: true, // ⬅️ biar bisa diakses dari luar (misal 192.168.1.x:5173)
-    allowedHosts: true, // ⬅️ izinkan host dari ngrok/dsb
+    host: true,
+    allowedHosts: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:4000',
+        // Dev mode → port 5000 (server.dev.js)
+        // Production/default → port 4000 (server.js)
+        target: mode === 'development'
+          ? 'http://127.0.0.1:5000'
+          : 'http://127.0.0.1:4000', //ganti ke localhost tidak berjalan
         changeOrigin: true,
       },
     },
   },
-})
+}))
