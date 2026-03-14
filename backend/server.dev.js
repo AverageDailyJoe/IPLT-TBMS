@@ -45,7 +45,7 @@ mongoose
     app.listen(PORT, "0.0.0.0", () => {
       console.log(`Backend DEV running on http://localhost:${PORT}`);
       console.log(`Frontend DEV: jalankan "npm run dev" di folder frontend`);
-      console.log(`PERINGATAN DEVELOPER MODE`)
+      console.log(`_______PERINGATAN DEVELOPER MODE_______`)
     });
   })
   .catch((err) => console.log("Mongo error:", err));

@@ -1,11 +1,11 @@
 import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 // Sesuaikan path import ini ke folder components Anda
-import Navbar from '../../components/Navbar'; 
-import Hero from '../../components/Hero';
-import Features from '../../components/Features';
-import Footer from '../../components/Footer';
-import { UserContext } from '../../contexts/UserContext';
+import Navbar from '@/Components/Navbar';
+import Hero from '@/Components/Hero';
+import Features from '@/Components/Features';
+import Footer from '@/Components/Footer';
+import { UserContext } from '@/contexts/UserContext';
 
 // Ubah nama fungsi dari 'App' menjadi 'Home'
 function Home() {

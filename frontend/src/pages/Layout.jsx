@@ -1,8 +1,8 @@
 import { useContext, useState, useEffect} from "react";
 import { Outlet, useNavigate } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import { UserContext } from "../contexts/UserContext";
-import Footer from "../components/Footer";
+import Navbar from "@/Components/Navbar";
+import { UserContext } from "@/contexts/UserContext";
+import Footer from "@/Components/Footer";
 import ErrorModal from "./Components/ErrorModal";
 
 const Layout = () => {
