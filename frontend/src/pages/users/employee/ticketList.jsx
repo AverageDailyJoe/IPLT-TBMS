@@ -245,7 +245,7 @@ const TicketList = () => {
                     </span>
                   </div>
                   <a
-                    href={`http://172.26.16.1:4000/${ticket.attachment}`}
+                    href={`http://192.168.21.241:4000/${ticket.attachment}`}
                     target="_blank"
                     rel="noreferrer"
                     className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-all shadow-sm"
@@ -473,7 +473,7 @@ const TicketList = () => {
                         <td className="p-4">
                           {t.attachment ? (
                             <a
-                              href={`http://172.26.16.1:4000/${t.attachment}`}
+                              href={`http://192.168.21.241:4000/${t.attachment}`}
                               target="_blank"
                               className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition-colors duration-150"
                             >

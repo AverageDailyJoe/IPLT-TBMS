@@ -60,7 +60,9 @@ mongoose
     console.log("MongoDB Connected");
     const PORT = 4000;
     app.listen(PORT, "0.0.0.0", () => {
-      console.log(`Backend running on http://172.26.16.1:${PORT}`);
-    });
+      console.log(`Backend running on http://192.168.21.241.1:${PORT}`); // Ganti dengan IP Lokal Server.
+    });   // Jangan lupa untuk mengganti IP yang ada di seluruh project (frontend & backend) dengan IP lokal server yang benar, agar bisa diakses dari perangkat lain di jaringan yang sama. Contoh: http://
+
   })
   .catch((err) => console.log("Mongo error:", err));
+
