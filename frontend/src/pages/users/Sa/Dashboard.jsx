@@ -42,7 +42,7 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
-  Filler
+  Filler,
 );
 
 // ─── Nav Item ─────────────────────────────────────────────────────────────────
@@ -52,8 +52,12 @@ const NavItem = ({ to, icon, label, isOpen }) => (
     to={to}
     className="flex items-center p-3 text-gray-500 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl transition-all group"
   >
-    <div className="flex-shrink-0 group-hover:scale-110 transition-transform">{icon}</div>
-    {isOpen && <span className="ml-3 font-medium text-sm truncate">{label}</span>}
+    <div className="flex-shrink-0 group-hover:scale-110 transition-transform">
+      {icon}
+    </div>
+    {isOpen && (
+      <span className="ml-3 font-medium text-sm truncate">{label}</span>
+    )}
   </Link>
 );
 
@@ -68,14 +72,25 @@ const StatCard = ({ icon, bg, color, label, value, sub, onClick }) => (
   >
     <div className={`${bg} ${color} p-3 rounded-xl shrink-0`}>{icon}</div>
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{label}</p>
-      <p className="text-2xl font-bold text-gray-800 leading-none mt-0.5">{value ?? "—"}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+        {label}
+      </p>
+      <p className="text-2xl font-bold text-gray-800 leading-none mt-0.5">
+        {value ?? "—"}
+      </p>
       {sub && <p className="text-xs text-gray-400 mt-1">{sub}</p>}
     </div>
     {/* Indikator panah kecil kalau card clickable */}
     {onClick && (
       <div className="ml-auto text-indigo-300">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <path d="M9 18l6-6-6-6" />
         </svg>
       </div>
@@ -86,7 +101,9 @@ const StatCard = ({ icon, bg, color, label, value, sub, onClick }) => (
 // ─── Chart Card ───────────────────────────────────────────────────────────────
 
 const ChartCard = ({ title, subtitle, children, className = "" }) => (
-  <div className={`bg-white rounded-2xl border border-gray-100 shadow-sm p-6 ${className}`}>
+  <div
+    className={`bg-white rounded-2xl border border-gray-100 shadow-sm p-6 ${className}`}
+  >
     <p className="text-sm font-semibold text-gray-800">{title}</p>
     <p className="text-xs text-gray-400 mt-0.5 mb-4">{subtitle}</p>
     {children}
@@ -132,26 +149,36 @@ const baseScales = {
 
 const Dashboard = () => {
   const { user } = useContext(UserContext);
-  const navigate  = useNavigate();
+  const navigate = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
-  const [stats, setStats]     = useState(null);
+  const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError]     = useState(null);
+  const [error, setError] = useState(null);
+  const [lastUpdated, setLastUpdated] = useState(new Date());
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await fetch("/api/dashboard/stats");
-        if (!res.ok) throw new Error(`Server error: ${res.status}`);
-        const data = await res.json();
-        setStats(data);
-      } catch (e) {
-        setError(e.message);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
+useEffect(() => {
+  const fetchStats = async () => {
+    try {
+      const res = await fetch("/api/dashboard/stats");
+      if (!res.ok) throw new Error(`Server error: ${res.status}`);
+      const data = await res.json();
+      setStats(data);
+      setLastUpdated(new Date()); // ← pindah ke sini
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchStats(); // fetch pertama
+
+  // Auto refresh setiap 1 menit
+  const interval = setInterval(fetchStats, 60000);
+
+  // Cleanup saat unmount
+  return () => clearInterval(interval);
+}, []);
 
   // ── Chart data ───────────────────────────────────────────────────────────
 
@@ -164,11 +191,11 @@ const Dashboard = () => {
     datasets: [
       {
         data: [
-          statusMap["Baru"]      ?? 0,
-          statusMap["Buka"]      ?? 0,
-          statusMap["Tutup"]     ?? 0,
+          statusMap["Baru"] ?? 0,
+          statusMap["Buka"] ?? 0,
+          statusMap["Tutup"] ?? 0,
           statusMap["Escalated"] ?? 0,
-          statusMap["Batal"]     ?? 0,
+          statusMap["Batal"] ?? 0,
         ],
         backgroundColor: [
           "rgba(28, 32, 221, 0.85)",
@@ -303,7 +330,6 @@ const Dashboard = () => {
 
   return (
     <div className="flex min-h-screen bg-slate-50 font-sans overflow-hidden">
-
       {/* ── Sidebar ─────────────────────────────────────────────────────────── */}
       <aside
         className={`bg-white shadow-xl flex flex-col z-50 shrink-0 transition-all duration-300
@@ -319,20 +345,49 @@ const Dashboard = () => {
         </div>
 
         <nav className="flex-1 px-2 py-4 space-y-1">
-          <NavItem to="/register"                icon={<Users size={20} />}         label="Register User" isOpen={navOpen} />
-          <NavItem to="/edit-user"               icon={<CheckSquare size={20} />}   label="Edit User"     isOpen={navOpen} />
-          <NavItem to="/ticket/sa/create-ticket" icon={<ClipboardPlus size={20} />} label="Create Ticket" isOpen={navOpen} />
-          <NavItem to="/ticket"                  icon={<BookCheck size={20} />}     label="Ticket List"   isOpen={navOpen} />
-          <NavItem to="/GateSA"                  icon={<UsersRound size={20} />}    label="Login As"      isOpen={navOpen} />
+          <NavItem
+            to="/register"
+            icon={<Users size={20} />}
+            label="Register User"
+            isOpen={navOpen}
+          />
+          <NavItem
+            to="/edit-user"
+            icon={<CheckSquare size={20} />}
+            label="Edit User"
+            isOpen={navOpen}
+          />
+          <NavItem
+            to="/ticket/sa/create-ticket"
+            icon={<ClipboardPlus size={20} />}
+            label="Create Ticket"
+            isOpen={navOpen}
+          />
+          <NavItem
+            to="/ticket"
+            icon={<BookCheck size={20} />}
+            label="Ticket List"
+            isOpen={navOpen}
+          />
+          <NavItem
+            to="/GateSA"
+            icon={<UsersRound size={20} />}
+            label="Login As"
+            isOpen={navOpen}
+          />
         </nav>
       </aside>
 
       {/* ── Main ─────────────────────────────────────────────────────────────── */}
       <main className="flex-1 overflow-y-auto p-6 md:p-8">
-
         <header className="mb-7">
           <h1 className="text-2xl font-bold text-gray-800">Main Dashboard</h1>
-          <p className="text-sm text-gray-400 mt-1">Ringkasan tiket · 30 hari terakhir</p>
+          <p className="text-sm text-gray-400 mt-1">
+            Ringkasan tiket · 30 hari terakhir
+          </p>
+          <p className="text-xs text-gray-400">
+            Diperbarui: {lastUpdated.toLocaleTimeString("id-ID")}
+          </p>
         </header>
 
         {loading ? (
@@ -345,11 +400,11 @@ const Dashboard = () => {
           <>
             {/* ── Stat Cards row 1 ─────────────────────────────────────────── */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-
               {/* ↓ Card ini clickable → navigate ke /ticket */}
               <StatCard
                 icon={<TicketIcon size={20} />}
-                bg="bg-indigo-50" color="text-indigo-500"
+                bg="bg-indigo-50"
+                color="text-indigo-500"
                 label="Tiket Baru (30 hari)"
                 value={stats?.newTicketsLast30}
                 sub={`${stats?.totalTickets ?? 0} total keseluruhan`}
@@ -357,19 +412,22 @@ const Dashboard = () => {
               />
               <StatCard
                 icon={<AlertTriangle size={20} />}
-                bg="bg-amber-50" color="text-amber-500"
+                bg="bg-amber-50"
+                color="text-amber-500"
                 label="Tiket Buka"
                 value={stats?.buka}
               />
               <StatCard
                 icon={<ShieldAlert size={20} />}
-                bg="bg-red-50" color="text-red-500"
+                bg="bg-red-50"
+                color="text-red-500"
                 label="Escalated"
                 value={stats?.escalated}
               />
               <StatCard
                 icon={<CheckSquare size={20} />}
-                bg="bg-emerald-50" color="text-emerald-500"
+                bg="bg-emerald-50"
+                color="text-emerald-500"
                 label="Tiket Tutup"
                 value={stats?.tutup}
               />
@@ -379,19 +437,22 @@ const Dashboard = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
               <StatCard
                 icon={<Clock size={20} />}
-                bg="bg-violet-50" color="text-violet-500"
+                bg="bg-violet-50"
+                color="text-violet-500"
                 label="Menunggu (Baru)"
                 value={stats?.baru}
               />
               <StatCard
                 icon={<XCircle size={20} />}
-                bg="bg-slate-100" color="text-slate-500"
+                bg="bg-slate-100"
+                color="text-slate-500"
                 label="Dibatalkan"
                 value={stats?.batal}
               />
               <StatCard
                 icon={<Users size={20} />}
-                bg="bg-blue-50" color="text-blue-500"
+                bg="bg-blue-50"
+                color="text-blue-500"
                 label="Total User"
                 value={stats?.totalUsers}
               />
@@ -405,10 +466,11 @@ const Dashboard = () => {
                 className="lg:col-span-2"
               >
                 <div className="h-72">
-                  {hasDoughnutData
-                    ? <Doughnut data={doughnutData} options={doughnutOpts} />
-                    : <EmptyChart />
-                  }
+                  {hasDoughnutData ? (
+                    <Doughnut data={doughnutData} options={doughnutOpts} />
+                  ) : (
+                    <EmptyChart />
+                  )}
                 </div>
               </ChartCard>
 
@@ -426,13 +488,14 @@ const Dashboard = () => {
             {/* ── Chart row 2: Line rata-rata waktu penyelesaian ───────────── */}
             <ChartCard
               title="Rata-rata Waktu Penyelesaian Tiket"
-              subtitle="Dalam jam · dihitung dari tiket dengan status Tutup per minggu"
+              subtitle="Dalam jam · dihitung dari tiket dengan status Tutup per minggu - Lower is better"
             >
               <div className="h-56">
-                {stats?.avgResolutionTime?.some((w) => w.avgHours > 0)
-                  ? <Line data={avgResolutionData} options={avgResolutionOpts} />
-                  : <EmptyChart />
-                }
+                {stats?.avgResolutionTime?.some((w) => w.avgHours > 0) ? (
+                  <Line data={avgResolutionData} options={avgResolutionOpts} />
+                ) : (
+                  <EmptyChart />
+                )}
               </div>
             </ChartCard>
           </>

@@ -5,13 +5,17 @@ import Ticket from "../models/ticketModel.js";
 
 function getLast30DaysByWeek() {
   const now = new Date();
+  now.setHours(23, 59, 59, 999); // end of today
+
   const relativeLabels = ["3 Minggu Lalu", "2 Minggu Lalu", "Minggu Lalu", "Minggu Ini"];
 
   return [3, 2, 1, 0].map((i, index) => {
+    // end = hari ini - (i * 7) hari
     const end = new Date(now);
     end.setDate(now.getDate() - i * 7);
     end.setHours(23, 59, 59, 999);
 
+    // start = end - 6 hari (total 7 hari per periode)
     const start = new Date(end);
     start.setDate(end.getDate() - 6);
     start.setHours(0, 0, 0, 0);
