@@ -77,7 +77,7 @@ npm install
 Create a `.env` file in `/server`:
 
 ```env
-PORT=5000
+PORT={YOUR_PORT}
 MONGO_URI=mongodb://localhost:27017/
 ```
 
@@ -119,4 +119,4 @@ Baru (New)
 
 ## 📄 License
 
-This project is for internal use at IPLT. All rights reserved.
+This project is for internal use at © IPLT 2025. All rights reserved.
