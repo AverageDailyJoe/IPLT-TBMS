@@ -88,137 +88,142 @@ const RegisterUser = () => {
         </div>
 
         <nav className="flex-1 px-2 py-4 space-y-1 overflow-y-auto">
-          <NavItem to="/main-sa-dashboard"                icon={<Gauge size={20} />}        label="Dashboard User" isOpen={navOpen} />
-          <NavItem to="/edit-user"               icon={<CheckSquare size={20} />}  label="Edit User"     isOpen={navOpen} />
+          <NavItem to="/main-sa-dashboard"       icon={<Gauge size={20} />}         label="Dashboard"     isOpen={navOpen} />
+          <NavItem to="/edit-user"               icon={<CheckSquare size={20} />}   label="Edit User"     isOpen={navOpen} />
           <NavItem to="/ticket/sa/create-ticket" icon={<ClipboardPlus size={20} />} label="Create Ticket" isOpen={navOpen} />
-          <NavItem to="/ticket"                  icon={<BookCheck size={20} />}    label="Ticket List"   isOpen={navOpen} />
-          <NavItem to="/GateSA"                  icon={<UsersRound size={20} />}   label="Login As"      isOpen={navOpen} />
+          <NavItem to="/ticket"                  icon={<BookCheck size={20} />}     label="Ticket List"   isOpen={navOpen} />
+          <NavItem to="/GateSA"                  icon={<UsersRound size={20} />}    label="Login As"      isOpen={navOpen} />
         </nav>
       </aside>
 
       {/* ── Main Content ───────────────────────────────────────────────────── */}
-      <main className="flex-1 overflow-y-auto p-6 md:p-8">
+      <main className="flex-1 overflow-y-auto p-6 md:p-8 flex flex-col items-center">
 
-        {/* Page Header */}
-        <header className="mb-7">
-          <h1 className="text-2xl font-bold text-gray-800">Register User</h1>
-          <p className="text-sm text-gray-400 mt-1">Buat akun pengguna baru</p>
-        </header>
+        <div className="w-full max-w-xl">
 
-        {/* Form Card */}
-        <div className="max-w-xl bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-          <form onSubmit={handleRegister} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                Nama
-              </label>
-              <input
-                type="text"
-                placeholder="Nama lengkap"
-                className="input block w-full"
-                value={formData.nama}
-                onChange={handleChange("nama")}
-                autoFocus
-              />
-            </div>
+          {/* Page Header */}
+          <header className="mb-7">
+            <h1 className="text-2xl font-bold text-gray-800">Register User</h1>
+            <p className="text-sm text-gray-400 mt-1">Buat akun pengguna baru</p>
+          </header>
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                Departemen
-              </label>
-              <input
-                type="text"
-                placeholder="Departemen"
-                className="input block w-full"
-                value={formData.dept}
-                onChange={handleChange("dept")}
-              />
-            </div>
+          {/* Form Card */}
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+            <form onSubmit={handleRegister} className="space-y-4">
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                Telepon
-              </label>
-              <input
-                type="text"
-                placeholder="Nomor telepon"
-                className="input block w-full"
-                value={formData.phone}
-                onChange={handleChange("phone")}
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                Username
-              </label>
-              <input
-                type="text"
-                placeholder="Username"
-                className="input block w-full"
-                value={formData.username}
-                onChange={handleChange("username")}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                  Password
+                  Nama
                 </label>
                 <input
-                  type="password"
-                  placeholder="Password"
+                  type="text"
+                  placeholder="Nama lengkap"
                   className="input block w-full"
-                  value={formData.password}
-                  onChange={handleChange("password")}
+                  value={formData.nama}
+                  onChange={handleChange("nama")}
+                  autoFocus
                 />
               </div>
+
               <div>
                 <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                  Konfirmasi Password
+                  Departemen
                 </label>
                 <input
-                  type="password"
-                  placeholder="Ulangi password"
+                  type="text"
+                  placeholder="Departemen"
                   className="input block w-full"
-                  value={formData.passwordConfirm}
-                  onChange={handleChange("passwordConfirm")}
+                  value={formData.dept}
+                  onChange={handleChange("dept")}
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                Lokasi
-              </label>
-              <input
-                type="text"
-                placeholder="Lokasi"
-                className="input block w-full"
-                value={formData.location}
-                onChange={handleChange("location")}
-              />
-            </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Telepon
+                </label>
+                <input
+                  type="text"
+                  placeholder="Nomor telepon"
+                  className="input block w-full"
+                  value={formData.phone}
+                  onChange={handleChange("phone")}
+                />
+              </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-                Role
-              </label>
-              <input
-                type="text"
-                placeholder="Role"
-                className="input block w-full"
-                value={formData.role}
-                onChange={handleChange("role")}
-              />
-            </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Username
+                </label>
+                <input
+                  type="text"
+                  placeholder="Username"
+                  className="input block w-full"
+                  value={formData.username}
+                  onChange={handleChange("username")}
+                />
+              </div>
 
-            <button className="btn w-full mt-2">Register</button>
-          </form>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="Password"
+                    className="input block w-full"
+                    value={formData.password}
+                    onChange={handleChange("password")}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                    Konfirmasi Password
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="Ulangi password"
+                    className="input block w-full"
+                    value={formData.passwordConfirm}
+                    onChange={handleChange("passwordConfirm")}
+                  />
+                </div>
+              </div>
 
-          {error   && <div className="mt-4"><Alert msg={error} /></div>}
-          {success && <div className="mt-4"><Alert msg={success} type="success" /></div>}
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Lokasi
+                </label>
+                <input
+                  type="text"
+                  placeholder="Lokasi"
+                  className="input block w-full"
+                  value={formData.location}
+                  onChange={handleChange("location")}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Role
+                </label>
+                <input
+                  type="text"
+                  placeholder="Role"
+                  className="input block w-full"
+                  value={formData.role}
+                  onChange={handleChange("role")}
+                />
+              </div>
+
+              <button className="btn w-full mt-2">Register</button>
+            </form>
+
+            {error   && <div className="mt-4"><Alert msg={error} /></div>}
+            {success && <div className="mt-4"><Alert msg={success} type="success" /></div>}
+          </div>
+
         </div>
       </main>
     </div>
