@@ -1,6 +1,6 @@
 import { useState, useContext, useEffect } from "react";
 import { UserContext } from "@/contexts/UserContext.jsx";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   Upload,
@@ -17,40 +17,47 @@ import Modal from "@/pages/Components/Modal";
 
 export default function TicketForm() {
   const { user } = useContext(UserContext);
+  const navigate = useNavigate();
+  useEffect(() => {
+    // 1. Ambil hitungan attempt dari storage (bukan state React)
+    const currentAttempt = parseInt(
+      sessionStorage.getItem("auth_retry") || "0",
+    );
 
-useEffect(() => {
-  // 1. Ambil hitungan attempt dari storage (bukan state React)
-  const currentAttempt = parseInt(sessionStorage.getItem("auth_retry") || "0");
+    // 2. Jika user masih kosong padahal harusnya ada (karena ada token)
+    const token = sessionStorage.getItem("token");
 
-  // 2. Jika user masih kosong padahal harusnya ada (karena ada token)
-  const token = sessionStorage.getItem("token");
-  
-  if (token && !user && currentAttempt < 3) {
-    const timer = setTimeout(() => {
-      sessionStorage.setItem("auth_retry", (currentAttempt + 1).toString());
-      window.location.reload();
-    }, 1500); // Beri jeda 1.5 detik agar backend sempat bernapas
+    if (token && !user && currentAttempt < 3) {
+      const timer = setTimeout(() => {
+        sessionStorage.setItem("auth_retry", (currentAttempt + 1).toString());
+        window.location.reload();
+      }, 1500); // Beri jeda 1.5 detik agar backend sempat bernapas
 
-    return () => clearTimeout(timer);
-  }
+      return () => clearTimeout(timer);
+    }
 
-  // 3. Jika user akhirnya muncul, reset hitungannya
-  if (user) {
-    sessionStorage.removeItem("auth_retry");
-  }
-}, [user]);
+    // 3. Jika user akhirnya muncul, reset hitungannya
+    if (user) {
+      sessionStorage.removeItem("auth_retry");
+    }
+  }, [user]);
 
-if (!user) {
-  return (
-    <div className="flex h-screen items-center justify-center bg-white">
-      <div className="text-center space-y-4">
-        <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-        <p className="text-slate-600 font-medium">Menghubungkan ke server...</p>
-        <p className="text-xs text-slate-400 italic">Mencoba sinkronisasi otomatis (Attempt {sessionStorage.getItem("auth_retry") || 0}/3)</p>
+  if (!user) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-white">
+        <div className="text-center space-y-4">
+          <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-slate-600 font-medium">
+            Menghubungkan ke server...
+          </p>
+          <p className="text-xs text-slate-400 italic">
+            Mencoba sinkronisasi otomatis (Attempt{" "}
+            {sessionStorage.getItem("auth_retry") || 0}/3)
+          </p>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   const [modalConfig, setModalConfig] = useState({
     isOpen: false,
@@ -220,6 +227,7 @@ if (!user) {
     setErrors({});
     const fileInput = document.getElementById("file-upload");
     if (fileInput) fileInput.value = "";
+    navigate("/dashboard"); //Arahkan kembali ke page yang di inginkan
   };
 
   return (

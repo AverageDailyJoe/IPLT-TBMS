@@ -435,7 +435,7 @@ const TicketList = () => {
                   <thead>
                     <tr className="bg-slate-50/80 text-slate-700 text-sm font-semibold border-b border-slate-200">
                       <th className="p-4">ID Tiket</th>
-                      <th className="p-4">Nama Pelapor</th>
+                      <th className="p-4">Keluhan</th>
                       <th className="p-4">Tipe Laporan</th>
                       <th className="p-4">Status</th>
                       <th className="p-4">Tanggal</th>
@@ -585,30 +585,32 @@ const TicketList = () => {
           </div>
         </div>
 
-        {/* 3. Pagination Controls */}
-        <div className="flex justify-between items-center mt-8 pt-6 border-t border-slate-200">
-          <p className="text-sm text-slate-600 font-medium">
-            Menampilkan halaman{" "}
-            <span className="text-slate-800 font-semibold">{page}</span> dari{" "}
-            <span className="text-slate-800 font-semibold">{totalPages}</span>
-          </p>
-          <div className="flex gap-2">
-            <button
-              disabled={page === 1}
-              onClick={() => setPage((p) => p - 1)}
-              className="p-2.5 border border-slate-300 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-50 hover:border-slate-400 transition-all duration-150 flex items-center justify-center"
-            >
-              <ChevronLeft size={20} />
-            </button>
-            <button
-              disabled={page === totalPages}
-              onClick={() => setPage((p) => p + 1)}
-              className="p-2.5 border border-slate-300 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-50 hover:border-slate-400 transition-all duration-150 flex items-center justify-center"
-            >
-              <ChevronRight size={20} />
-            </button>
-          </div>
-        </div>
+{/* 3. Pagination Controls */}
+<div className="border-t border-slate-200">
+  <div className="max-w-7xl mx-auto px-8 py-6 flex justify-between items-center">
+    <p className="text-sm text-slate-600 font-medium">
+      Menampilkan halaman{" "}
+      <span className="text-slate-800 font-semibold">{page}</span> dari{" "}
+      <span className="text-slate-800 font-semibold">{totalPages}</span>
+    </p>
+    <div className="flex gap-2">
+      <button
+        disabled={page === 1}
+        onClick={() => setPage((p) => p - 1)}
+        className="p-2.5 border border-slate-300 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-50 hover:border-slate-400 transition-all duration-150 flex items-center justify-center"
+      >
+        <ChevronLeft size={20} />
+      </button>
+      <button
+        disabled={page === totalPages}
+        onClick={() => setPage((p) => p + 1)}
+        className="p-2.5 border border-slate-300 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-50 hover:border-slate-400 transition-all duration-150 flex items-center justify-center"
+      >
+        <ChevronRight size={20} />
+      </button>
+    </div>
+  </div>
+</div>
       </main>
     </div>
   );

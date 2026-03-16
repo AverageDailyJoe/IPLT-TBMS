@@ -9,10 +9,17 @@ import EditUser from "./pages/users/Sa/EditUser";
 import GateSA from "./pages/users/GateSA";
 import AuthRoutes from "./Routes/AuthRoutes"; // <-- Ini akan dipakai
 import GuestRoutes from "./Routes/GuestRoutes";
+import ForbiddenPage from "./pages/ForbiddenPage";
 import Profile from "./pages/users/Profile";
 import Dashboard from "./pages/users/Sa/Dashboard.jsx";
 import About from "./pages/users/About.jsx";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  Route,
+  Routes,
+  Navigate,
+  Outlet,
+} from "react-router-dom";
 import TicketForm from "./pages/users/employee/formTicket";
 import TicketList from "./pages/users/employee/ticketList";
 import EmployeeDashboard from "./pages/users/employee/EmployeeDashboard";
@@ -30,7 +37,7 @@ const App = () => {
     title: "",
     message: "",
   });
-const { user } = useContext(UserContext);
+  const { user } = useContext(UserContext);
   useEffect(() => {
     const handleAuthError = (e) => {
       // Set state modal berdasarkan data dari interceptor
@@ -46,6 +53,13 @@ const { user } = useContext(UserContext);
     return () => window.removeEventListener("auth-error", handleAuthError);
   }, []);
 
+  const RoleRoute = ({ allowedRoles }) => {
+    const { user } = useContext(UserContext);
+    if (!user) return <Navigate to="/login" replace />;
+    if (!allowedRoles.includes(user.role)) return <ForbiddenPage />;
+    return <Outlet />;
+  };
+
   const handleCloseAndRedirect = () => {
     setModalConfig({ ...modalConfig, isOpen: false });
 
@@ -56,7 +70,7 @@ const { user } = useContext(UserContext);
 
   return (
     <BrowserRouter>
-    <Toaster position="top-center" reverseOrder={false} />
+      <Toaster position="top-center" reverseOrder={false} />
       <Routes>
         {/* --- Guest Routes (Hanya untuk yang BELUM login) --- */}
         <Route element={<GuestRoutes />}>
@@ -77,28 +91,45 @@ const { user } = useContext(UserContext);
         */}
         <Route element={<AuthRoutes />}>
           <Route element={<Layout />}>
-            {/* Dashboards */}
-            <Route path="/main-sa-dashboard" element={<Dashboard />} />
+            {/* SA Only */}
+            <Route element={<RoleRoute allowedRoles={["SA"]} />}>
+              <Route path="/main-sa-dashboard" element={<Dashboard />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/usermanagement" element={<UserManagement />} />
+              <Route path="/edit-user" element={<EditUser />} />
+              <Route
+                path="/ticket/sa/create-ticket"
+                element={<SaTicketForm key={user?.id || "Loading"} />}
+              />
+            </Route>
+
+            {/* SA + User */}
+            <Route element={<RoleRoute allowedRoles={["SA", "User"]} />}>
+              <Route path="/ticket" element={<TicketList />} />
+            </Route>
+
+            {/* Semua role yang sudah login */}
             <Route path="/dashboard" element={<EmployeeDashboard />} />
-
-            {/* SA Features */}
-            <Route path="/register" element={<Register />} />
-            <Route path="/usermanagement" element={<UserManagement />} />
-            <Route path="/edit-user" element={<EditUser />} />
-            <Route path="/ticket" element={<TicketList />} />
-            <Route path="/ticket/sa/create-ticket" element={<SaTicketForm key={user?.id || "Loading"} />} />
-
-            {/* Other Features */}
-            <Route path="/ticket/user/create-ticket" element={<TicketForm key={user?.id || "Loading"} />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/update-user-profile" element={<UserUpdateForm />} />
-
-            {/* Tambahkan semua rute lain yang butuh login DAN layout di sini */}
+            <Route
+              path="/ticket/user/create-ticket"
+              element={<TicketForm key={user?.id || "Loading"} />}
+            />
           </Route>
         </Route>
 
         {/* <Route path="*" element={<NotFoundPage />} /> */}
-      </Routes>
+        <Route
+          path="*"
+          element={
+            <div className="flex flex-col items-center justify-center min-h-screen text-gray-400">
+              <p className="text-6xl font-bold">404</p>
+              <p className="text-lg mt-2">Halaman tidak ditemukan</p>
+            </div>
+          }
+        />
+      </Routes>{" "}
     </BrowserRouter>
   );
 };
