@@ -10,7 +10,7 @@
 |-------|-----------|
 | Frontend | React.js, React Router, Tailwind CSS, Chart.js |
 | Backend | Node.js, Express.js |
-| Database | MongoDB (Mongoose ODM) |
+| Database | MongoDB (Mongoose ORM) |
 | Auth | Session-based with role management |
 
 ---
